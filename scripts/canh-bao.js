@@ -163,13 +163,16 @@ function docTraLoi(txt) {
       const cu = S.inc.find(i => i.chat === ch.chat_id && i.smId === c.uid && c.t - i.tEnd <= GOM && !i.askedAt);
       if (cu) { cu.quote = (cu.quote + '\n' + full).slice(0, 1000); cu.tEnd = c.tEnd; if (!cu.salon) cu.salon = timSalon(full); await baseSave(cu); continue; }
       if (!SU_CO.test(full.replace(MENTION, ''))) continue;
+      const cu2 = S.inc.find(i => i.chat === ch.chat_id && i.smId === c.uid && i.t === c.t); // đã có (khi quét lại)
+      if (cu2) { if (cu2.status === 'Lỗi gửi') moi.push(cu2); continue; }
       const salon = timSalon(full) || S.smSalon[c.uid] || '';
       if (timSalon(full)) S.smSalon[c.uid] = timSalon(full);
       const inc = { id: newId(c.t), chat: ch.chat_id, group: ch.name, to, smId: c.uid, sm: names[c.uid] || 'Không rõ', salon, issue: cauSuCo(full), quote: full, t: c.t, tEnd: c.tEnd, status: 'Đã báo', replies: [] };
       S.inc.push(inc); moi.push(inc);
     }
   }
-  // gửi báo sự cố mới, gom theo người nhận
+  // gửi báo sự cố mới (kèm các sự cố lần trước gửi lỗi), gom theo người nhận
+  S.inc.filter(i => i.status === 'Lỗi gửi' && !moi.includes(i)).forEach(i => moi.push(i));
   const byTo = {}; moi.forEach(i => (byTo[i.to] = byTo[i.to] || []).push(i));
   for (const to in byTo) {
     const x = X(to), list = byTo[to];
@@ -178,7 +181,7 @@ function docTraLoi(txt) {
     try {
       const r = await send(to, text);
       if (r.chat_id) S.p2p[to] = r.chat_id;
-      list.forEach(i => { i.notifiedAt = Date.now(); i.notifyMsg = r.message_id; i.askAt = gioLamViec(i.notifiedAt + H2); });
+      list.forEach(i => { i.notifiedAt = Date.now(); i.notifyMsg = r.message_id; i.askAt = gioLamViec(i.notifiedAt + H2); if (i.status === 'Lỗi gửi') i.status = 'Đã báo'; });
     } catch (e) { console.error('Gửi báo lỗi', to.slice(0, 8), e.message); process.exitCode = 1; list.forEach(i => { i.status = 'Lỗi gửi'; }); }
     for (const i of list) await baseSave(i);
   }
