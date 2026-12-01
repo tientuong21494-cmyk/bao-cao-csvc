@@ -131,6 +131,8 @@ function docTraLoi(txt) {
   const S = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {};
   S.cur = S.cur || {}; S.inc = S.inc || []; S.p2p = S.p2p || {}; S.p2pCur = S.p2pCur || {}; S.seq = S.seq || {}; S.smSalon = S.smSalon || {};
   const now = Date.now();
+  if (Number(process.env.RESET_MIN) > 0) { S.cur = {}; console.log('Quét lại', process.env.RESET_MIN, 'phút'); }
+  const SINCE = Number(process.env.RESET_MIN) > 0 ? Number(process.env.RESET_MIN) : SINCE_MIN;
   const newId = t => { const d = vnDay(t).replace(/-/g, '').slice(2); S.seq[d] = (S.seq[d] || 0) + 1; return 'SC' + d + '-' + S.seq[d]; };
 
   // 1) quét nhóm vùng → sự cố mới
@@ -141,7 +143,7 @@ function docTraLoi(txt) {
     if (!m) continue;
     const to = ROUTES[m[1].toLowerCase()];
     if (!to) { console.log('Nhóm chưa phân người:', ch.name); continue; }
-    const last = S.cur[ch.chat_id] || (now - SINCE_MIN * 60e3);
+    const last = S.cur[ch.chat_id] || (now - SINCE * 60e3);
     const items = (await all(`/im/v1/messages?container_id_type=chat&container_id=${ch.chat_id}&sort_type=ByCreateTimeAsc&start_time=${Math.floor(last / 1000)}`))
       .filter(x => Number(x.create_time) > last && !x.deleted);
     if (items.length) S.cur[ch.chat_id] = Math.max(...items.map(x => Number(x.create_time)));

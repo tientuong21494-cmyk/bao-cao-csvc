@@ -3,7 +3,12 @@ name: Cảnh báo tin nhóm CSVC vùng
 on:
   schedule:
     - cron: '*/10 * * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      reset_min:
+        description: 'Quét lại tin trong N phút gần nhất (để trống = bình thường)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -33,6 +38,7 @@ jobs:
           LARK_APP_ID: ${{ secrets.LARK_APP_ID }}
           LARK_APP_SECRET: ${{ secrets.LARK_APP_SECRET }}
           CANH_BAO_CFG: ${{ secrets.CANH_BAO_CFG }}
+          RESET_MIN: ${{ github.event.inputs.reset_min }}
       - name: Lưu mốc
         if: always() && hashFiles('.canh-bao/state.json') != ''
         uses: actions/cache/save@v4
