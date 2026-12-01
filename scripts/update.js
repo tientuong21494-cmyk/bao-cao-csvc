@@ -1,0 +1,100 @@
+// Lấy dữ liệu 2 Lark Base → tính báo cáo → mã hóa → ghi data.enc.json
+// Chạy trên GitHub Actions 4 lần/ngày. Biến môi trường (GitHub Secrets):
+//   LARK_APP_ID, LARK_APP_SECRET, STATE_KEY (khóa mã hóa token), VIEW_PASSWORD (mật khẩu xem trang),
+//   GDKV_MIEN (JSON tên GĐKV → miền), DINH_MUC (JSON định mức theo tháng, có thể bỏ trống)
+// Lần đầu: đặt thêm SEED_REFRESH_TOKEN để tạo state.enc.
+const crypto = require('crypto'), fs = require('fs'), path = require('path');
+const { CFG, flatRecords } = require('../lib/core.js');
+const { reportSuaChua, reportNganSach } = require('../lib/compute.js');
+
+const LARK = 'https://open.larksuite.com', LARK_WEB = 'https://thirtyshine.sg.larksuite.com/base/';
+const ROOT = path.join(__dirname, '..'), STATE = path.join(ROOT, 'state.enc'), DATA = path.join(ROOT, 'data.enc.json');
+const ITER = 200000;
+function env(k) { const v = process.env[k]; if (!v) throw new Error('Thiếu biến ' + k); return v; }
+const b64 = b => Buffer.from(b).toString('base64'), unb64 = s => Buffer.from(s, 'base64');
+
+// ---- mã hóa token Lark (lưu trong repo dưới dạng đã mã hóa) ----
+function stateKey() { return crypto.createHash('sha256').update(env('STATE_KEY')).digest(); }
+function saveState(o) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', stateKey(), iv);
+  const ct = Buffer.concat([c.update(JSON.stringify(o), 'utf8'), c.final()]);
+  fs.writeFileSync(STATE, JSON.stringify({ iv: b64(iv), ct: b64(ct), tag: b64(c.getAuthTag()) }));
+}
+function loadState() {
+  const j = JSON.parse(fs.readFileSync(STATE, 'utf8'));
+  const d = crypto.createDecipheriv('aes-256-gcm', stateKey(), unb64(j.iv)); d.setAuthTag(unb64(j.tag));
+  return JSON.parse(Buffer.concat([d.update(unb64(j.ct)), d.final()]).toString('utf8'));
+}
+
+// ---- mã hóa dữ liệu báo cáo bằng mật khẩu xem (trang web tự giải mã) ----
+function encView(obj) {
+  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+  const key = crypto.pbkdf2Sync(env('VIEW_PASSWORD'), salt, ITER, 32, 'sha256');
+  const c = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const ct = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final(), c.getAuthTag()]);
+  return { v: 1, iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+}
+function decView(j) {
+  const key = crypto.pbkdf2Sync(env('VIEW_PASSWORD'), unb64(j.salt), j.iter, 32, 'sha256');
+  const buf = unb64(j.ct), d = crypto.createDecipheriv('aes-256-gcm', key, unb64(j.iv));
+  d.setAuthTag(buf.subarray(buf.length - 16));
+  return JSON.parse(Buffer.concat([d.update(buf.subarray(0, buf.length - 16)), d.final()]).toString('utf8'));
+}
+
+async function post(url, body, tok) {
+  const h = { 'Content-Type': 'application/json; charset=utf-8' };
+  if (tok) h.Authorization = 'Bearer ' + tok;
+  const r = await fetch(url, { method: 'POST', headers: h, body: JSON.stringify(body) });
+  const t = await r.text();
+  try { return JSON.parse(t); } catch (e) { throw new Error('Lark trả về không phải JSON (HTTP ' + r.status + ')'); }
+}
+
+async function userToken() {
+  const app = await post(LARK + '/open-apis/auth/v3/app_access_token/internal', { app_id: env('LARK_APP_ID'), app_secret: env('LARK_APP_SECRET') });
+  if (!app.app_access_token) throw new Error('Không lấy được app token Lark (' + app.msg + ')');
+  const st = process.env.SEED_REFRESH_TOKEN ? { refresh_token: process.env.SEED_REFRESH_TOKEN } : loadState();
+  const j = await post(LARK + '/open-apis/authen/v1/oidc/refresh_access_token', { grant_type: 'refresh_token', refresh_token: st.refresh_token }, app.app_access_token);
+  if (j.code !== 0) throw new Error('Lark không chấp nhận đăng nhập (' + j.code + ' ' + j.msg + '). Cần đăng nhập Lark lại.');
+  // lưu NGAY token mới (token cũ đã hết hiệu lực sau khi đổi)
+  saveState({ refresh_token: j.data.refresh_token, refresh_exp: Date.now() + j.data.refresh_expires_in * 1000, at: Date.now() });
+  return j.data.access_token;
+}
+
+async function fetchAll(c, tok) {
+  let out = [], pt = '';
+  do {
+    const url = LARK + '/open-apis/bitable/v1/apps/' + c.app + '/tables/' + c.table + '/records/search?page_size=500' + (pt ? '&page_token=' + encodeURIComponent(pt) : '');
+    const j = await post(url, { field_names: c.fields, filter: c.filter }, tok);
+    if (j.code !== 0) throw new Error('Đọc bảng ' + c.table + ' lỗi: ' + j.code + ' ' + j.msg);
+    out = out.concat(j.data.items || []);
+    pt = j.data.has_more ? j.data.page_token : '';
+  } while (pt);
+  return out;
+}
+
+(async () => {
+  const now = Date.now();
+  try {
+    const tok = await userToken();
+    const T = flatRecords(await fetchAll(CFG.THE, tok), CFG.THE.fields);
+    const C = flatRecords(await fetchAll(CFG.CP, tok), CFG.CP.fields);
+    let dm = {}; try { dm = JSON.parse(process.env.DINH_MUC || '{}'); } catch (e) {}
+    const data = {
+      capNhatLuc: now, loi: '', giay: 0,
+      sc: reportSuaChua(T, now), ns: reportNganSach(C, now, dm), dinhMuc: dm,
+      link: { theApp: CFG.THE.app, theTable: CFG.THE.table, web: LARK_WEB }
+    };
+    data.giay = Math.round((Date.now() - now) / 100) / 10;
+    fs.writeFileSync(DATA, JSON.stringify(encView(data)));
+    console.log('OK', T.length, 'thẻ,', C.length, 'phiếu,', data.giay, 'giây');
+  } catch (e) {
+    console.error('LỖI:', e.message);
+    try {   // giữ số liệu cũ, gắn dòng báo lỗi lên trang
+      const old = fs.existsSync(DATA) ? decView(JSON.parse(fs.readFileSync(DATA, 'utf8'))) : {};
+      const t = new Date(now + 7 * 3600e3).toISOString();
+      old.loi = 'Lần cập nhật ' + t.slice(11, 16) + ' ' + t.slice(8, 10) + '/' + t.slice(5, 7) + '/' + t.slice(0, 4) + ' bị lỗi: ' + e.message + ' – số liệu đang hiển thị là của lần cập nhật trước.';
+      fs.writeFileSync(DATA, JSON.stringify(encView(old)));
+    } catch (e2) { console.error('Không ghi được dòng báo lỗi:', e2.message); }
+    process.exit(1);
+  }
+})();
