@@ -35,7 +35,19 @@ async function all(p) {
 }
 async function send(to, text) {
   if (DRY) { console.log('--- [DRY] gửi', (CFG.people[to] || {}).ten || to, '---\n' + text); return { message_id: 'dry-' + Math.random(), chat_id: null }; }
-  return api('/im/v1/messages?receive_id_type=open_id', { method: 'POST', body: JSON.stringify({ receive_id: to, msg_type: 'text', content: JSON.stringify({ text }) }) });
+  let r, loi = '';
+  try { r = await api('/im/v1/messages?receive_id_type=open_id', { method: 'POST', body: JSON.stringify({ receive_id: to, msg_type: 'text', content: JSON.stringify({ text }) }) }); }
+  catch (e) { loi = e.message; }
+  await ghiTin(to, text, loi ? 'Lỗi: ' + loi : 'Đã gửi');
+  if (loi) throw new Error(loi);
+  return r;
+}
+// lưu bản sao mọi tin đã gửi vào bảng "Tin đã gửi" để Tường xem lại
+async function ghiTin(to, text, kq) {
+  if (!CFG.base || !CFG.base.log) return;
+  const ma = [...new Set(text.match(/SC\d{6}-\d+/g) || [])].join(', ');
+  try { await api(`/bitable/v1/apps/${CFG.base.app}/tables/${CFG.base.log}/records`, { method: 'POST', body: JSON.stringify({ fields: { 'Nội dung': text, 'Thời gian': Date.now(), 'Người nhận': (CFG.people[to] || {}).ten || to, 'Mã sự cố': ma, 'Kết quả': kq } }) }); }
+  catch (e) { console.log('Không lưu được tin đã gửi:', e.message); }
 }
 async function baseSave(inc) {
   if (DRY || !CFG.base) return;
