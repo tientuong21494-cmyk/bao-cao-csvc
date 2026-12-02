@@ -130,7 +130,16 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin:4px 0}
 .step .pc{font-size:11.5px;color:var(--text-secondary)}.step .pc b{color:var(--text-primary)}
 .step .dang{font:inherit;font-size:12px;text-align:left;margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--surface-2);border:1px solid transparent;color:var(--text-secondary);cursor:pointer;display:flex;justify-content:space-between;gap:6px}.step .dang b{color:var(--text-primary);font-size:15px}.step button.dang:hover{border-color:var(--series-1)}
 .tgw{border-top:1px dashed var(--border);margin-top:8px;padding-top:6px}.tgr{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--text-secondary)}.tgr b{color:var(--text-primary)}.tgn{font-size:11px;color:var(--text-secondary)}
-@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}.step::after{display:none}}
+.fn{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.fh,.fr{display:grid;grid-template-columns:170px minmax(200px,1fr) 200px 170px 170px;gap:12px;align-items:center}
+.fh{font-size:11.5px;color:var(--text-secondary);font-weight:600;padding:0 8px 4px;border-bottom:1px solid var(--grid)}
+.fr{padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}.fr:hover{background:var(--surface-2)}.fr.on{border-color:var(--accent);background:var(--surface-2)}
+.fl{display:flex;flex-direction:column;text-align:right;font-size:12.5px}.fl span{font-size:11px;color:var(--text-secondary)}.fl span b{color:var(--text-primary)}
+.fb{display:flex;justify-content:center}.fb i{display:flex;align-items:center;justify-content:center;height:36px;border-radius:5px;background:var(--series-1);color:#fff;font-style:normal;font-weight:700;font-size:13px;white-space:nowrap;min-width:max-content;padding:0 8px}
+.fd .dang{font:inherit;font-size:12px;width:100%;text-align:left;padding:5px 8px;border-radius:8px;background:var(--surface-1);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;display:flex;justify-content:space-between;gap:6px}.fd .dang b{color:var(--text-primary);font-size:14px}.fd .dang:hover{border-color:var(--series-1)}
+.ftot{border-top:2px solid var(--border);border-radius:0;margin-top:4px;padding-top:10px;cursor:default}.ftot:hover{background:none}.tot{font-size:22px;font-weight:700;color:var(--accent)}.tot small{font-size:12px;font-weight:400;color:var(--text-secondary)}
+.ft .tgr{display:flex;flex-direction:column;align-items:flex-start;gap:0}.ft .tgr b{font-size:14px}
+@media (max-width:1000px){.fh{display:none}.fr{grid-template-columns:120px 1fr;row-gap:4px}.fd,.ft{grid-column:2}}
 </style>
 </head>
 <body>
@@ -380,26 +389,33 @@ function renderTQ(){
   s+='<div class="card"><h3>Trạng thái hiện tại của '+nf.format(L.length)+' thẻ</h3><div class="stbar">'+TTO.map(function(k){ var n=by(L,k).length; return n?'<i style="flex:'+n+';background:'+TTC[k]+'" title="'+TTN[k]+': '+n+'"></i>':''; }).join('')+'</div>'+
     '<div class="stleg">'+TTO.map(function(k){ var n=by(L,k).length; return '<button data-st="'+k+'" class="'+(SEL.st===k?'on':'')+'"><span class="dot" style="background:'+TTC[k]+'"></span>'+TTN[k]+' <b>'+nf.format(n)+'</b> <span class="muted2">'+pcs(n,L.length)+'</span></button>'; }).join('')+'</div></div>';
   // 5 bước
-  function tgDong(lb,x){ return '<div class="tgr"><span>'+lb+'</span><b>'+(x.n?gio(x.tb):'–')+'</b></div>'+(x.n?'<div class="tgn">trung vị '+gio(x.tv)+' · '+nf.format(x.n)+' thẻ</div>':''); }
+  function tgDong(lb,x){ return '<div class="tgr"><b>'+(x.n?gio(x.tb):'–')+'</b><span>'+lb+'</span></div>'+(x.n?'<div class="tgn">trung vị '+gio(x.tv)+' · '+nf.format(x.n)+' thẻ</div>':''); }
   function choDong(a){ var h=a.map(choH).filter(function(x){return x!==null;}); return a.length?'<div class="tgn">đã chờ TB '+gio(avgA(h))+' · lâu nhất '+gio(h.length?Math.max.apply(null,h):null)+'</div>':''; }
   var B=[
     {k:'len',ten:'1. SM lên thẻ',qua:L,dang:by(L,'cd'),dangTen:'Đang chờ CSVC duyệt',them:'Không duyệt: <b>'+nf.format(by(L,'kd').length)+'</b>',
-      tg:'<div class="tgn">Mốc: ngày SM lên yêu cầu</div>'},
+      tA:'',tB:'<div class="tgn">mốc gốc: ngày SM lên yêu cầu</div>'},
     {k:'duyet',ten:'2. CSVC duyệt',qua:Du,dang:[],dangTen:'',them:'Nội bộ <b>'+nf.format(Du.filter(function(t){return t._nb===1;}).length)+'</b> · Thợ ngoài <b>'+nf.format(Du.filter(function(t){return t._nb===2;}).length)+'</b>',
-      tg:(function(){ var x=thongKe(L,0,1); return tgDong('Lên thẻ → duyệt',x)+(x.n?'':'<div class="tgn">Base không lưu giờ duyệt – bắt đầu ghi từ '+bat+'</div>'); })()},
+      tA:(function(){ var x=thongKe(L,0,1); return tgDong('Lên thẻ → duyệt',x)+(x.n?'':'<div class="tgn">Base không lưu giờ duyệt – ghi từ '+bat+'</div>'); })(),tB:''},
     {k:'xl',ten:'3. Xử lý',qua:XL,dang:by(L,'xl'),dangTen:'Đang xử lý',them:'Nội bộ <b>'+nf.format(nb1.length)+'</b> · Thợ ngoài <b>'+nf.format(nb2.length)+'</b>',
-      tg:tgDong('Duyệt → xử lý xong',thongKe(L,1,2))+tgDong('Từ lúc lên thẻ',m02)},
+      tA:tgDong('Duyệt → xử lý xong',thongKe(L,1,2)),tB:tgDong('Lên thẻ → xử lý xong',m02)},
     {k:'nt',ten:'4. Nghiệm thu',qua:NT,dang:by(L,'cnt'),dangTen:'Chờ salon nghiệm thu',them:'',
-      tg:tgDong('Xử lý xong → nghiệm thu',thongKe(L.filter(function(t){return t.cx&&t.d&&t.cx<t.d;}),2,3))+'<div class="tgn">chỉ thẻ có phiếu xin chi trước nghiệm thu</div>'+tgDong('Từ lúc lên thẻ',thongKe(L,0,3))},
+      tA:tgDong('Xử lý xong → nghiệm thu',thongKe(L.filter(function(t){return t.cx&&t.d&&t.cx<t.d;}),2,3))+'<div class="tgn">thẻ có phiếu xin chi trước nghiệm thu</div>',tB:tgDong('Lên thẻ → nghiệm thu',thongKe(L,0,3))},
     {k:'ht',ten:'5. Hoàn thành',qua:HT,dang:by(L,'ctt'),dangTen:'Đã nghiệm thu, chờ thanh toán',them:'Đã thanh toán <b>'+nf.format(by(L,'httt').length)+'</b> · Không mất tiền <b>'+nf.format(by(L,'ht0').length)+'</b>',
-      tg:tgDong('Nghiệm thu → thanh toán',thongKe(L.filter(function(t){return t._st==='httt';}),3,4))+tgDong('Từ lúc lên thẻ',m04)+'<div class="tgn">Giờ thanh toán ghi từ '+bat+'</div>'}
+      tA:tgDong('Nghiệm thu → thanh toán',thongKe(L.filter(function(t){return t._st==='httt';}),3,4))+'<div class="tgn">giờ thanh toán ghi từ '+bat+'</div>',tB:tgDong('Lên thẻ → hoàn thành',m04)}
   ];
-  s+='<div class="steps">'+B.map(function(b,i){
-    return '<div class="step'+(SEL.k===b.k&&!SEL.st?' on':'')+'" data-k="'+b.k+'"><div class="t">'+b.ten+'</div><div class="big">'+nf.format(b.qua.length)+'</div>'+
-      '<div class="pc">'+(i?pcs(b.qua.length,B[i-1].qua.length)+' so với bước trước · ':'')+(i?pcs(b.qua.length,L.length)+' tổng':'tổng thẻ lên')+'</div>'+
-      (b.them?'<div class="pc">'+b.them+'</div>':'')+
-      (b.dangTen?'<button class="dang" data-k="'+b.k+'" data-m="dang">'+b.dangTen+' <b>'+nf.format(b.dang.length)+'</b></button>'+choDong(b.dang):'<div class="dang muted2">Duyệt xong chuyển ngay sang bước Xử lý</div>')+
-      '<div class="tgw">'+b.tg+'</div></div>'; }).join('')+'</div>';
+  var mx=Math.max(L.length,1);
+  s+='<div class="card"><h3>Phễu sửa chữa</h3><div class="note">Số trên thanh = số thẻ đã qua bước · % so với bước trước. Bấm vào một dòng để xem danh sách thẻ.</div><div class="fn"><div class="fh"><span>Bước</span><span></span><span>Đang ở bước này</span><span>TG từ bước trước</span><span>TG từ lúc lên thẻ</span></div>'+B.map(function(b,i){
+    var w=Math.max(b.qua.length/mx*100,4);
+    return '<div class="fr'+(SEL.k===b.k&&!SEL.st?' on':'')+'" data-k="'+b.k+'"><div class="fl"><b>'+b.ten+'</b>'+(b.them?'<span>'+b.them+'</span>':'')+'</div>'+
+      '<div class="fb"><i style="width:'+w+'%;opacity:'+(1-i*0.12)+'">'+nf.format(b.qua.length)+(i?' · '+pcs(b.qua.length,B[i-1].qua.length):'')+'</i></div>'+
+      '<div class="fd">'+(b.dangTen?'<button class="dang" data-m="dang"><span>'+b.dangTen+'</span><b>'+nf.format(b.dang.length)+'</b></button>'+choDong(b.dang):'<span class="tgn">duyệt xong chuyển ngay sang Xử lý</span>')+'</div>'+
+      '<div class="ft">'+(b.tA||'<span class="tgn">–</span>')+'</div><div class="ft">'+(b.tB||'<span class="tgn">–</span>')+'</div></div>'; }).join('')+
+    (function(){ var bc=[thongKe(L,0,1),thongKe(L,1,2),thongKe(L.filter(function(t){return t.cx&&t.d&&t.cx<t.d;}),2,3),thongKe(L.filter(function(t){return t._st==='httt';}),3,4)], cong=bc.reduce(function(a,x){return a+(x.n?x.tb:0);},0), thieu=bc.filter(function(x){return !x.n;}).length;
+      return '<div class="fr ftot"><div class="fl"><b>Tổng thời gian cả phễu</b><span>SM lên thẻ → hoàn thành</span></div>'+
+        '<div class="fb"><span class="tot">'+(m04.n?nf.format(r1(m04.tb))+' giờ <small>'+ngay(m04.tb)+'</small>':'–')+'</span></div>'+
+        '<div class="ft">'+(m04.n?'<div class="tgn">trung vị '+gio(m04.tv)+' · '+nf.format(m04.n)+' thẻ hoàn thành đo được</div>':'<div class="tgn">chưa có thẻ hoàn thành đo được</div>')+'</div>'+
+        '<div class="ft"><div class="tgr"><b>'+(thieu?'–':gio(cong))+'</b><span>'+(thieu?'cộng TB 4 bước: còn '+thieu+' bước chưa đo được':'cộng TB 4 bước')+'</span></div></div>'+
+        '<div class="ft"><div class="tgr"><b>'+gio(avgA(hAll))+'</b><span>tính cả thẻ chưa xong (đến hiện tại)</span></div></div></div>'; })()+'</div></div>';
   s+='<div class="card" id="lsBox"><div class="chips" id="lsChips"></div><div class="tools" style="align-items:center"><input id="lsQ" placeholder="Tìm mã thẻ, salon, thiết bị, mô tả…"><button class="btn2 pri" id="lsX">⬇ Xuất Excel</button></div><div class="note" id="lsN"></div><div id="lsList"></div></div>';
 
   // ---- 2. điều phối ----
@@ -480,10 +496,10 @@ function renderTQ(){
     var mb=document.getElementById('lsM'); if(mb)mb.onclick=function(){ LN+=200; veLS(); };
   }
   function chonBuoc(k,mode,st){ SEL={k:k||SEL.k,mode:mode||'dang',st:st||''}; LN=200;
-    box.querySelectorAll('.step').forEach(function(x){x.classList.toggle('on',!SEL.st&&x.dataset.k===SEL.k);});
+    box.querySelectorAll('.fr').forEach(function(x){x.classList.toggle('on',!SEL.st&&x.dataset.k===SEL.k);});
     box.querySelectorAll('.stleg button').forEach(function(x){x.classList.toggle('on',x.dataset.st===SEL.st);});
     veLS(); document.getElementById('lsBox').scrollIntoView({behavior:'smooth',block:'start'}); }
-  box.querySelectorAll('.step').forEach(function(x){ x.onclick=function(e){ var m=e.target.closest('[data-m]'); chonBuoc(x.dataset.k,m?m.dataset.m:(B.filter(function(b){return b.k===x.dataset.k;})[0].dangTen?'dang':'qua')); }; });
+  box.querySelectorAll('.fr[data-k]').forEach(function(x){ x.onclick=function(e){ var m=e.target.closest('[data-m]'); chonBuoc(x.dataset.k,m?m.dataset.m:(B.filter(function(b){return b.k===x.dataset.k;})[0].dangTen?'dang':'qua')); }; });
   box.querySelectorAll('.stleg button').forEach(function(x){ x.onclick=function(){ chonBuoc(null,null,SEL.st===x.dataset.st?'':x.dataset.st); }; });
   document.getElementById('lsQ').oninput=function(){ LN=200; veLS(); };
   document.getElementById('lsX').onclick=function(){ csvTai('the-csvc-theo-buoc.csv',LCOL,lsRows().map(lsVal)); };
