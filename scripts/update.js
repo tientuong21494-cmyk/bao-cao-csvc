@@ -81,7 +81,7 @@ async function fetchAll(c, tok) {
     let dm = {}; try { dm = JSON.parse(process.env.DINH_MUC || '{}'); } catch (e) {}
     const data = {
       capNhatLuc: now, loi: '', giay: 0,
-      sc: reportSuaChua(T, now), ns: reportNganSach(C, now, dm), dinhMuc: dm,
+      sc: reportSuaChua(T, now, C), ns: reportNganSach(C, now, dm), dinhMuc: dm,
       link: { theApp: CFG.THE.app, theTable: CFG.THE.table, web: LARK_WEB }
     };
     data.giay = Math.round((Date.now() - now) / 100) / 10;

@@ -192,7 +192,14 @@ function renderSC(){
     kpi('Quá hạn (8–90 ngày)', f(qh[1]), '<span class="badge b-crit"><i>●</i>Cần xử lý</span>')+
     kpi('Tồn cũ > 90 ngày', f(tc[1]), '<span class="badge b-ser"><i>●</i>Rà soát đóng thẻ</span>')+
     kpi('Đang chờ duyệt', f(cd[1]), '')+
+    (row(11).length?kpi('TG xử lý TB tính cả thẻ chưa xong', f(row(11)[1])+' giờ', 'thẻ lên 30 ngày, thẻ chưa xong tính đến hiện tại'):'')+
+    (row(12).length?kpi('Đã chi tiền, chưa nghiệm thu', f(row(12)[1]), '<span class="badge b-ser"><i>●</i>Nhắc salon nghiệm thu</span>'):'')+
   '</div>';
+  if(a.pheuSC){
+    s+='<div class="card"><h2>Phễu sửa chữa theo tháng lên thẻ</h2><div class="note">Thẻ lên → được duyệt → đã nghiệm thu. Mục tiêu: số nghiệm thu gần bằng số được duyệt (tỷ lệ ≈ 100%) trong thời gian ngắn nhất. Cột cuối tính cả thẻ chưa xong (đến thời điểm hiện tại).</div>'+table(a.pheuSC)+'</div>';
+    s+='<div class="card"><h2>Phễu thanh toán theo tháng lên thẻ</h2><div class="note">Thẻ được duyệt → có phiếu xin chi → chi được duyệt → đã thanh toán. Base chi phí chưa có cột ngày duyệt / ngày thanh toán nên mới đo được thời gian từ lúc lên thẻ đến lúc xin chi.</div>'+table(a.pheuTT)+'</div>';
+    s+='<div class="card"><details><summary>Thời gian xử lý theo nhánh (tự xử lý / thuê ngoài – mua vật tư)</summary><div class="note">Cột "Trạng thái duyệt" từ T8/2026 gần như luôn là "nội bộ", nên tạm tách nhánh theo việc thẻ có phiếu xin chi phí hay không.</div>'+table(a.nhanh)+'</details></div>';
+  }
   s+='<div class="grid2"><div class="card"><h2>Thời gian xử lý trung bình theo tháng lên thẻ</h2><div class="note">Giờ, từ lúc SM lên thẻ đến lúc salon nghiệm thu. Không tính tháng đang chạy (chưa đủ dữ liệu)</div><div class="chart" id="c1"></div></div>'+
      '<div class="card"><h2>Thẻ lên và thẻ đã nghiệm thu theo tháng</h2><div class="legend"><span><b style="background:var(--series-1)"></b>Lên thẻ</span><span><b style="background:var(--series-2)"></b>Đã nghiệm thu</span></div><div class="chart" id="c2"></div></div></div>';
   s+='<div class="grid2" style="grid-template-columns:minmax(320px,1fr) minmax(420px,1.6fr)"><div class="card"><h2>Tuổi các thẻ đang mở</h2><div class="note">Số thẻ chưa nghiệm thu theo số ngày từ lúc lên thẻ. Đỏ = quá hạn, cam = tồn cũ</div><div class="chart" id="c3"></div></div>'+
@@ -203,7 +210,9 @@ function renderSC(){
   var gds=Array.from(new Set(a.quahan.slice(1).map(function(r){return r[4];}))).sort();
   s+='<div class="card"><h2>Thẻ quá hạn – mở 8–90 ngày ('+f(a.quahan.length-1)+' thẻ)</h2><div class="note">Lâu nhất lên đầu. Bấm mã phiếu để mở thẻ trên Lark.</div>'+
      '<div class="tools"><input id="q" placeholder="Tìm salon, thiết bị, mô tả, nhân viên…"><select id="g"><option value="">Tất cả GĐKV</option>'+gds.map(function(g){return '<option>'+esc(g)+'</option>';}).join('')+'</select></div><div id="qhList"></div></div>';
+  if(a.chuaNT) s+='<div class="card"><details><summary>Đã chi tiền nhưng salon chưa nghiệm thu ('+f(a.chuaNT.length-1)+' thẻ)</summary><div class="note">Lâu nhất lên đầu. Các thẻ này có thể đã sửa xong nhưng chưa nghiệm thu nên vẫn bị tính là đang mở. Bấm mã phiếu để mở thẻ.</div><div id="ntList"></div></details></div>';
   box.innerHTML=s;
+  if(a.chuaNT){ var lk=D.link||{}, rr=a.chuaNT.slice(1); document.getElementById('ntList').innerHTML=table([a.chuaNT[0].slice(0,-1)].concat(rr.map(function(r){return r.slice(0,-1);})),{max:520,link:function(i){return lk.web+lk.theApp+'?table='+lk.theTable+'&record='+rr[i][rr[i].length-1];}}); }
   var P=a.pheu.slice(1), cats=P.map(function(r){return r[0].split('/')[0];});
   lineChart(document.getElementById('c1'), cats.slice(0,-1), P.slice(0,-1).map(function(r){return r[10];}), {name:'TG xử lý TB',unit:' giờ',label:'Thời gian xử lý trung bình theo tháng'});
   barChart(document.getElementById('c2'), cats, [{name:'Lên thẻ',color:col('--series-1'),values:P.map(function(r){return r[1];})},{name:'Đã nghiệm thu',color:col('--series-2'),values:P.map(function(r){return r[6];})}], {label:'Thẻ lên và đã nghiệm thu'});
