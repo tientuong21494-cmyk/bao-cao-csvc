@@ -27,7 +27,30 @@ body{margin:0;background:var(--bg);color:var(--text-primary);font-family:"Segoe 
 header{background:var(--surface-1);border-bottom:1px solid var(--border);padding:14px 20px 0;position:sticky;top:0;z-index:5}
 h1{font-size:20px;margin:0;color:var(--accent)}
 .sub{color:var(--text-secondary);font-size:12.5px;margin-top:2px}
-.tabs{display:flex;gap:4px;margin-top:12px}
+.tabs{display:flex;gap:6px;margin-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--border)!important;border-radius:99px;padding:6px 14px!important;background:var(--surface-1)!important}
+.tabs button.on{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.mx{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.mx .all{grid-column:1/-1;background:var(--surface-1);border:2px solid var(--accent);border-radius:12px;padding:10px 14px}
+.mx .cl{border-radius:12px;padding:10px 12px;border:1px solid var(--border)}
+.mx h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:14px}.mx h3 b{font-size:22px}
+.mx .row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.mx .cl .row{grid-template-columns:repeat(2,1fr)}
+.mx button{font:inherit;font-size:11.5px;text-align:left;background:rgba(255,255,255,.55);border:1px solid transparent;border-radius:8px;padding:5px 8px;cursor:pointer;color:var(--text-secondary);display:flex;justify-content:space-between;gap:6px;align-items:center}
+.mx button b{font-size:16px;color:var(--text-primary);font-variant-numeric:tabular-nums}.mx button:hover,.mx button.on{border-color:var(--accent)}
+.c-do{background:var(--critical-soft);border-color:var(--critical)!important}.c-do h3{color:var(--critical)}
+.c-cam{background:var(--serious-soft);border-color:var(--serious)!important}.c-cam h3{color:#c2561f}
+.c-xanh{background:var(--good-soft);border-color:var(--good)!important}.c-xanh h3{color:#08851b}
+.c-xam{background:var(--surface-2)}
+@media (prefers-color-scheme: dark){.mx button{background:rgba(0,0,0,.2)}.c-cam h3{color:var(--serious)}.c-xanh h3{color:var(--good)}}
+tr.r-do td:first-child{box-shadow:inset 4px 0 var(--critical)}tr.r-cam td:first-child{box-shadow:inset 4px 0 var(--serious)}tr.r-xanh td:first-child{box-shadow:inset 4px 0 var(--good)}tr.r-xam td:first-child{box-shadow:inset 4px 0 var(--axis)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.btn2{font:inherit;font-weight:600;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);border-radius:8px;padding:6px 12px;cursor:pointer}.btn2.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bt-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:10px}
+.bt-f label{display:flex;flex-direction:column;font-size:11.5px;color:var(--text-secondary);gap:3px}
+.bt-f select,.bt-f input{font:inherit;padding:6px 8px;border:1px solid var(--border);border-radius:99px;background:var(--surface-1);color:var(--text-primary)}
+th.sort{cursor:pointer}
+@media (max-width:640px){.mx{grid-template-columns:1fr 1fr}.mx .row{grid-template-columns:1fr 1fr}}
+.tabs{display:flex}
 .tabs button{font:inherit;font-weight:600;border:0;background:none;color:var(--text-secondary);padding:9px 14px;border-bottom:3px solid transparent;cursor:pointer}
 .tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
 main{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
@@ -96,12 +119,13 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin:4px 0}
 <header>
   <h1>Báo cáo CSVC</h1>
   <div class="sub" id="sub"></div>
-  <div class="tabs"><button data-t="tq" class="on">Tổng quan &amp; điều phối</button><button data-t="ns">Ngân sách chi tiết</button></div>
+  <div class="tabs"><button data-t="tq" class="on">Tổng quan &amp; điều phối</button><button data-t="bt">Bảng tổng hợp thẻ</button><button data-t="ns">Ngân sách chi tiết</button></div>
 </header>
 <div id="lock" class="lock"><form id="lf"><h2>Báo cáo CSVC</h2><div class="note">Nhập mật khẩu để xem báo cáo</div><input id="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu"><label class="note"><input id="nho" type="checkbox" checked> Nhớ trên máy này</label><button class="btn" type="submit">Xem báo cáo</button><div id="lm" class="note"></div></form></div>
 <main id="main" class="hide">
   <div id="err" class="err hide"></div>
   <section id="tq"></section>
+  <section id="bt" class="hide"></section>
   <section id="ns" class="hide"></section>
 </main>
 <div class="tip" id="tip"></div>
@@ -117,7 +141,7 @@ function col(name){ return getComputedStyle(document.documentElement).getPropert
 // ---------- khung ----------
 document.querySelectorAll('.tabs button').forEach(function(b){ b.onclick=function(){
   document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
-  ['tq','ns'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==b.dataset.t);});
+  ['tq','bt','ns'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==b.dataset.t);});
 };});
 var tip=document.getElementById('tip');
 function showTip(e,html){ tip.innerHTML=html; tip.style.display='block'; var x=e.clientX+14, y=e.clientY+14+window.scrollY;
@@ -129,7 +153,7 @@ function table(rows, o){
   o=o||{}; if(!rows||rows.length<2) return '<div class="empty">Không có dữ liệu</div>';
   var h=rows[0], body=rows.slice(1), isNum=h.map(function(_,c){ return body.some(function(r){return typeof r[c]==='number';}); });
   var s='<div class="tbl-wrap"'+(o.max?' style="max-height:'+o.max+'px"':'')+'><table><thead><tr>'+h.map(function(x,c){return '<th class="'+(isNum[c]?'num':'')+'">'+esc(x)+'</th>';}).join('')+'</tr></thead><tbody>';
-  body.forEach(function(r,i){ s+='<tr>'+r.map(function(v,c){
+  body.forEach(function(r,i){ s+='<tr'+(o.rowCls?' class="'+o.rowCls(i)+'"':'')+'>'+r.map(function(v,c){
     var t=(o.money&&o.money.indexOf(c)>=0&&typeof v==='number')?nf.format(v):f(v);
     if(o.link&&c===0) t='<a href="'+o.link(i)+'" target="_blank" rel="noopener">'+esc(v)+'</a>'; else t=esc(t);
     return '<td class="'+(isNum[c]?'num':(String(v).length>40?'wrap':''))+'">'+t+'</td>'; }).join('')+'</tr>'; });
@@ -196,6 +220,10 @@ function delta(cur, prev, lowerIsBetter){
 
 // ---------- TAB 1: TỔNG QUAN & ĐIỀU PHỐI (bố cục theo luồng phễu) ----------
 var V, NOW, DAY=864e5, HR=36e5, F={per:'30',mien:'',gd:'',nv:'',nhom:''}, DS='qh';
+var CL='', MAU=[['do','Đỏ','var(--critical)'],['cam','Cam','var(--serious)'],['xanh','Xanh','var(--good)'],['xam','Chưa phân mức','var(--axis)']];
+function mauOf(t){ return /3/.test(t.md)?'do':/2/.test(t.md)?'cam':/1/.test(t.md)?'xanh':'xam'; }
+function tenMau(k){ var m=MAU.filter(function(x){return x[0]===k;})[0]; return m?m[1]:''; }
+var LOC={moi:function(t){return tuoi(t)<=V.quaHan;},qh:function(t){return isQH(t);},cho:function(t){return !!t.cho;},chi:function(t){return !!t.ok;},ton:function(t){return tuoi(t)>V.tonCu;}};
 function vnD(ms){ return new Date(+ms+7*HR); }
 function ymOf(ms){ var d=vnD(ms); return d.getUTCFullYear()*100+d.getUTCMonth()+1; }
 function dstr(ms){ if(!ms)return ''; var d=vnD(ms); return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+'/'+d.getUTCFullYear(); }
@@ -286,7 +314,12 @@ function renderTQ(){
 
   // ---- 3. điều phối ----
   var nvs=uniq(base.map(function(t){return t.nv;}));
-  s+=sec(3,'Điều phối – việc đang mở','Tình trạng hiện tại (không theo kỳ). Bấm vào ô số để xem danh sách bên dưới.');
+  s+=sec(3,'Điều phối – việc đang mở','Tình trạng hiện tại (không theo kỳ). Màu theo mức độ ảnh hưởng: Đỏ = mức 3, Cam = mức 2, Xanh = mức 1. Bấm vào ô số để lọc danh sách bên dưới.');
+  var TT5=[['moi','Mới ≤ '+V.quaHan+' ngày'],['qh','Quá hạn'],['cho','Chờ duyệt chi'],['chi','Đã chi, chưa NT'],['ton','Tồn > '+V.tonCu+' ngày']];
+  function dem(a,k){ return a.filter(LOC[k]).length; }
+  function nut(a,cl){ return TT5.map(function(x){ return '<button data-cl="'+cl+'" data-ds="'+x[0]+'" class="'+(CL===cl&&DS===x[0]?'on':'')+'"><span>'+x[1]+'</span><b>'+nf.format(dem(a,x[0]))+'</b></button>'; }).join(''); }
+  s+='<div class="mx"><div class="all"><h3>Tất cả màu <b>'+nf.format(mo.length)+'</b></h3><div class="row">'+nut(mo,'')+'</div></div>'+
+    MAU.map(function(m){ var a=mo.filter(function(t){return mauOf(t)===m[0];}); return '<div class="cl c-'+m[0]+'"><h3><span><span class="dot" style="background:'+m[2]+'"></span>'+m[1]+'</span><b>'+nf.format(a.length)+'</b></h3><div class="row">'+nut(a,m[0])+'</div></div>'; }).join('')+'</div>';
   s+='<div class="nvs">'+nvs.map(function(n){ var a=mo.filter(function(t){return t.nv===n;}); var o=a.slice().filter(function(t){return tuoi(t)<=V.tonCu;}).sort(function(x,y){return x.c-y.c;})[0];
     return '<div class="card nv"><h3>'+esc(n)+'</h3><div class="nvk">'+
       '<button data-nv="'+esc(n)+'" data-ds="moi"><b>'+a.filter(function(t){return tuoi(t)<=V.quaHan;}).length+'</b>Mới ≤ '+V.quaHan+' ngày</button>'+
@@ -335,18 +368,66 @@ function renderTQ(){
 
   function veDS(){
     var q=(document.getElementById('q').value||'').toLowerCase();
-    var flt={moi:function(t){return tuoi(t)<=V.quaHan;},qh:isQH,cho:function(t){return t.cho;},chi:function(t){return t.ok;},ton:function(t){return tuoi(t)>V.tonCu;}}[DS];
-    var a=mo.filter(flt).filter(function(t){ return !q||[t.m,t.s,t.g,t.nv,t.n,t.tb,t.mt].join(' ').toLowerCase().indexOf(q)>=0; }).sort(function(x,y){return x.c-y.c;});
-    document.getElementById('dsNote').textContent=nf.format(a.length)+' thẻ · lâu nhất lên đầu · bấm mã phiếu để mở thẻ trên Lark'+(F.nv?' · NV: '+F.nv:'');
-    document.getElementById('dsList').innerHTML=table([['Mã phiếu','Ngày lên','Tuổi (ngày)','Salon','GĐKV','NV CSVC','Nhóm thiết bị','Thiết bị','Mô tả','Chi phí','Mức độ']].concat(a.map(function(t){
-      return [t.m,dstr(t.c),tuoi(t),t.s,t.g,t.nv,t.n,t.tb,t.mt,t.ok?(t.tt?'Đã thanh toán ':'Đã duyệt ')+nf.format(t.tien):(t.cho?'Chờ duyệt':''),t.md]; })),{max:560,link:function(i){return linkThe(a[i]);}});
+    var a=mo.filter(LOC[DS]).filter(function(t){ return (!CL||mauOf(t)===CL)&&(!q||[t.m,t.s,t.g,t.nv,t.n,t.tb,t.mt].join(' ').toLowerCase().indexOf(q)>=0); }).sort(function(x,y){return x.c-y.c;});
+    document.getElementById('dsNote').innerHTML=nf.format(a.length)+' thẻ · lâu nhất lên đầu · bấm mã phiếu để mở thẻ trên Lark'+(F.nv?' · NV: '+esc(F.nv):'')+(CL?' · Màu: '+tenMau(CL)+' <button class="lnk" id="clX">✕ bỏ lọc màu</button>':'');
+    var x=document.getElementById('clX'); if(x)x.onclick=function(){ CL=''; renderTQ(); };
+    document.getElementById('dsList').innerHTML=table([['Mã phiếu','Màu','Ngày lên','Tuổi (ngày)','Salon','GĐKV','NV CSVC','Nhóm thiết bị','Thiết bị','Mô tả','Chi phí']].concat(a.map(function(t){
+      return [t.m,tenMau(mauOf(t)),dstr(t.c),tuoi(t),t.s,t.g,t.nv,t.n,t.tb,t.mt,t.ok?(t.tt?'Đã thanh toán ':'Đã duyệt ')+nf.format(t.tien):(t.cho?'Chờ duyệt':'')]; })),{max:560,link:function(i){return linkThe(a[i]);},rowCls:function(i){return 'r-'+mauOf(a[i]);}});
   }
+  box.querySelectorAll('.mx button').forEach(function(b){ b.onclick=function(){ CL=b.dataset.cl; DS=b.dataset.ds; renderTQ(); var e=document.getElementById('dsList'); if(e)e.scrollIntoView({behavior:'smooth',block:'start'}); }; });
   document.getElementById('q').oninput=veDS;
   box.querySelectorAll('.chips button').forEach(function(b){ b.onclick=function(){ DS=b.dataset.ds; box.querySelectorAll('.chips button').forEach(function(x){x.classList.toggle('on',x===b);}); veDS(); }; });
   box.querySelectorAll('.nvk button').forEach(function(b){ b.onclick=function(){ F.nv=b.dataset.nv; DS=b.dataset.ds; renderTQ(); var e=document.getElementById('dsList'); if(e)e.scrollIntoView({behavior:'smooth',block:'start'}); }; });
   veDS();
   [['fPer','per'],['fMien','mien'],['fGd','gd'],['fNv','nv'],['fNhom','nhom']].forEach(function(p){ document.getElementById(p[0]).onchange=function(e){ F[p[1]]=e.target.value; if(p[1]==='mien')F.gd=''; renderTQ(); }; });
   var c=document.getElementById('fClr'); if(c)c.onclick=function(){ F={per:'30',mien:'',gd:'',nv:'',nhom:''}; renderTQ(); };
+}
+
+// ---------- TAB: BẢNG TỔNG HỢP THẺ (mỗi thẻ 1 dòng, lọc – sắp xếp – xuất Excel) ----------
+var G0={tu:'',den:'',mien:'',gd:'',salon:'',nhom:'',tinh:'',mau:'',chi:'',nv:'',q:''}, G=Object.assign({},G0), BS={k:'c',dir:-1}, BN=200;
+function tinhTrang(t){ return t.du===3?'Không duyệt':t.du===0?'Chờ duyệt':t.d?'Đã nghiệm thu':'Đang mở'; }
+function chiOf(t){ return t.tt?'Đã thanh toán':t.ok?'Đã duyệt chi':t.cho?'Chờ duyệt chi':t.ch?'Bị từ chối':'Chưa xin chi'; }
+var BCOL=[['m','Mã phiếu'],['mau','Màu'],['c','Ngày lên'],['s','Salon'],['mien','Miền'],['g','GĐKV'],['nv','NV CSVC'],['n','Nhóm thiết bị'],['tb','Thiết bị'],['mt','Mô tả'],['tinh','Tình trạng'],['d','Ngày nghiệm thu'],['h','TG xử lý (giờ)'],['tuoi','Tuổi (ngày)'],['chi','Chi phí'],['tien','Số tiền (đ)']];
+function bval(t,k){ switch(k){ case 'mau':return tenMau(mauOf(t)); case 'mien':return mienOf(t.g); case 'tinh':return tinhTrang(t); case 'chi':return chiOf(t);
+  case 'h':return r1(hOf(t)); case 'tuoi':return isOpen(t)?tuoi(t):null; case 'c':case 'd':return t[k]||null; default:return t[k]; } }
+function bshow(t,k){ var v=bval(t,k); return (k==='c'||k==='d')?dstr(v):(v===null?'':v); }
+function btRows(){
+  var iso=function(ms){return vnD(ms).toISOString().slice(0,10);}, q=G.q.toLowerCase();
+  return V.the.filter(function(t){ return (!G.tu||iso(t.c)>=G.tu)&&(!G.den||iso(t.c)<=G.den)&&(!G.mien||mienOf(t.g)===G.mien)&&(!G.gd||t.g===G.gd)&&(!G.salon||t.s===G.salon)&&(!G.nhom||t.n===G.nhom)&&(!G.nv||t.nv===G.nv)
+    &&(!G.tinh||tinhTrang(t)===G.tinh)&&(!G.mau||mauOf(t)===G.mau)&&(!G.chi||chiOf(t)===G.chi)&&(!q||[t.m,t.s,t.g,t.nv,t.n,t.tb,t.mt].join(' ').toLowerCase().indexOf(q)>=0); })
+   .sort(function(a,b){ var x=bval(a,BS.k), y=bval(b,BS.k); if(x===y)return 0; if(x===null||x==='')return 1; if(y===null||y==='')return -1; return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'vi'))*BS.dir; });
+}
+function renderBT(){
+  var box=document.getElementById('bt'); V=D.v2; if(!V){ box.innerHTML='<div class="empty">Chưa có dữ liệu.</div>'; return; } NOW=D.capNhatLuc||Date.now();
+  function sel(id,lab,list,cur){ return '<label>'+lab+'<select data-g="'+id+'">'+opts(list,cur,'Tất cả')+'</select></label>'; }
+  var pool=V.the.filter(function(t){return (!G.mien||mienOf(t.g)===G.mien)&&(!G.gd||t.g===G.gd);});
+  var s=sec('☰','Bảng tổng hợp thẻ','Mỗi thẻ 1 dòng, đủ thông tin từ lúc lên thẻ đến nghiệm thu và chi phí. Bấm tiêu đề cột để sắp xếp, bấm mã phiếu để mở thẻ trên Lark.')+'<div class="card"><div class="bt-f">'+
+    '<label>Ngày lên từ<input type="date" data-g="tu" value="'+G.tu+'"></label><label>đến<input type="date" data-g="den" value="'+G.den+'"></label>'+
+    sel('mien','Miền',uniq(Object.keys(V.mien||{}).map(function(g){return V.mien[g];})),G.mien)+sel('gd','GĐKV',uniq(V.the.filter(function(t){return !G.mien||mienOf(t.g)===G.mien;}).map(function(t){return t.g;})),G.gd)+
+    sel('salon','Salon',uniq(pool.map(function(t){return t.s;})),G.salon)+sel('nv','NV CSVC',uniq(V.the.map(function(t){return t.nv;})),G.nv)+sel('nhom','Nhóm thiết bị',uniq(V.the.map(function(t){return t.n;})),G.nhom)+
+    sel('tinh','Tình trạng',['Đang mở','Đã nghiệm thu','Chờ duyệt','Không duyệt'],G.tinh)+
+    '<label>Màu<select data-g="mau"><option value="">Tất cả</option>'+MAU.map(function(m){return '<option value="'+m[0]+'"'+(G.mau===m[0]?' selected':'')+'>'+m[1]+'</option>';}).join('')+'</select></label>'+
+    sel('chi','Chi phí',['Chưa xin chi','Chờ duyệt chi','Đã duyệt chi','Đã thanh toán','Bị từ chối'],G.chi)+
+    '<label>Tìm kiếm<input data-g="q" value="'+esc(G.q)+'" placeholder="Mã thẻ, salon, mô tả…"></label></div>'+
+    '<div class="tools" style="align-items:center"><button class="btn2 pri" id="btX">⬇ Xuất Excel</button><button class="btn2" id="btR">Đặt lại bộ lọc</button><span class="note" id="btN" style="margin:0"></span></div><div id="btList"></div></div>';
+  box.innerHTML=s;
+  box.querySelectorAll('[data-g]').forEach(function(e){ e.onchange=function(){ G[e.dataset.g]=e.value; if(e.dataset.g==='mien'){G.gd='';G.salon='';} if(e.dataset.g==='gd')G.salon=''; BN=200; renderBT(); }; });
+  var qi=box.querySelector('[data-g=q]'); qi.onchange=null; qi.oninput=function(){ G.q=qi.value; BN=200; veBT(); };
+  document.getElementById('btR').onclick=function(){ G=Object.assign({},G0); BN=200; renderBT(); };
+  document.getElementById('btX').onclick=function(){
+    var a=btRows(), cs=function(v){ v=String(v===null||v===undefined?'':v); return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+    var csv='﻿'+BCOL.map(function(c){return cs(c[1]);}).join(',')+'\n'+a.map(function(t){ return BCOL.map(function(c){return cs(bshow(t,c[0]));}).join(','); }).join('\n');
+    var u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})), l=document.createElement('a'); l.href=u; l.download='bang-tong-hop-the-csvc.csv'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){URL.revokeObjectURL(u);},1000); };
+  veBT();
+}
+function veBT(){
+  var a=btRows(), show=a.slice(0,BN);
+  document.getElementById('btN').textContent=nf.format(a.length)+' thẻ'+(a.length>BN?' · đang hiện '+nf.format(BN)+' dòng đầu':'')+' · sắp xếp: '+BCOL.filter(function(c){return c[0]===BS.k;})[0][1]+(BS.dir<0?' ↓':' ↑');
+  var box=document.getElementById('btList');
+  box.innerHTML=table([BCOL.map(function(c){return c[1]+(c[0]===BS.k?(BS.dir<0?' ↓':' ↑'):'');})].concat(show.map(function(t){ return BCOL.map(function(c){ var v=bshow(t,c[0]); return (c[0]==='tien'||c[0]==='h'||c[0]==='tuoi')&&v!==''?v:String(v); }); })),
+    {max:640,money:[15],link:function(i){return linkThe(show[i]);},rowCls:function(i){return 'r-'+mauOf(show[i]);}})+(a.length>BN?'<div style="text-align:center;margin-top:8px"><button class="btn2" id="btM">Xem thêm 200 dòng</button></div>':'');
+  box.querySelectorAll('th').forEach(function(th,i){ th.classList.add('sort'); th.onclick=function(){ var k=BCOL[i][0]; BS=BS.k===k?{k:k,dir:-BS.dir}:{k:k,dir:(k==='c'||k==='d'||k==='h'||k==='tuoi'||k==='tien')?-1:1}; veBT(); }; });
+  var m=document.getElementById('btM'); if(m)m.onclick=function(){ BN+=200; veBT(); };
 }
 
 // ---------- TAB 2: NGÂN SÁCH ----------
@@ -374,7 +455,7 @@ function start(){
   var t=D.capNhatLuc?new Date(D.capNhatLuc):null;
   document.getElementById('sub').textContent='Cập nhật lúc '+(t?t.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'–')+' · tự động 2 tiếng/lần (8h–22h) · Nguồn: Lark Base Báo hỏng – Sửa chữa CSVC & Chi phí vận hành';
   if(D.loi){ var e=document.getElementById('err'); e.textContent='⚠ '+D.loi; e.classList.remove('hide'); }
-  renderTQ(); renderNS();
+  renderTQ(); renderBT(); renderNS();
   if(location.hash==='#tab-ns') document.querySelector('.tabs button[data-t=ns]').click();
 }
 // ---------- mở khóa: tải dữ liệu đã mã hóa, giải mã bằng mật khẩu ----------
