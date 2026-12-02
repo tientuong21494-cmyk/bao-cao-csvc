@@ -1,0 +1,51 @@
+name: Nhịp chạy tự động
+
+# Lịch (schedule) của GitHub không kích hoạt cho repo này, nên workflow này làm "đồng hồ":
+# - Mỗi 10 phút (phút 2, 12, 22...) gọi "Cảnh báo tin nhóm CSVC vùng".
+# - 8h, 10h, ..., 22h giờ VN (phút 5) gọi "Cập nhật báo cáo CSVC".
+# - Chạy ~5 tiếng rồi tự gọi lại chính nó để nối chuỗi.
+# Nếu chuỗi bị đứt: vào tab Actions → "Nhịp chạy tự động" → Run workflow.
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: '17 */6 * * *'   # dự phòng, nếu sau này lịch GitHub hoạt động
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: nhip
+  cancel-in-progress: false
+
+jobs:
+  nhip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Gọi các workflow theo giờ
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          ket_thuc=$(( $(date +%s) + 300*60 ))
+          cap_nhat_cuoi=""
+          goi() { gh workflow run "$1" --repo "$REPO" && echo "$(TZ=Asia/Ho_Chi_Minh date '+%H:%M') gọi $1" || echo "LỖI gọi $1"; }
+          while [ "$(date +%s)" -lt "$ket_thuc" ]; do
+            phut=$((10#$(date -u +%M)))
+            gio_vn=$((10#$(TZ=Asia/Ho_Chi_Minh date +%H)))
+            if [ $((phut % 10)) -eq 2 ]; then goi canh-bao.yml; fi
+            khung="$(TZ=Asia/Ho_Chi_Minh date +%Y%m%d)-$gio_vn"
+            if [ $((gio_vn % 2)) -eq 0 ] && [ "$gio_vn" -ge 8 ] && [ "$gio_vn" -le 22 ] \
+               && [ "$phut" -ge 5 ] && [ "$cap_nhat_cuoi" != "$khung" ]; then
+              goi update.yml; cap_nhat_cuoi="$khung"
+            fi
+            sleep $(( 60 - 10#$(date -u +%S) ))
+          done
+      - name: Nối chuỗi – gọi lại chính nó
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run nhip.yml --repo "${{ github.repository }}"
