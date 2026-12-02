@@ -246,7 +246,7 @@ function renderNS(){
 // ---------- khởi động ----------
 function start(){
   var t=D.capNhatLuc?new Date(D.capNhatLuc):null;
-  document.getElementById('sub').textContent='Cập nhật lúc '+(t?t.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'–')+' · tự động 10h · 15h · 18h · 22h · Nguồn: Lark Base Báo hỏng – Sửa chữa CSVC & Chi phí vận hành';
+  document.getElementById('sub').textContent='Cập nhật lúc '+(t?t.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'–')+' · tự động 2 tiếng/lần (8h–22h) · Nguồn: Lark Base Báo hỏng – Sửa chữa CSVC & Chi phí vận hành';
   if(D.loi){ var e=document.getElementById('err'); e.textContent='⚠ '+D.loi; e.classList.remove('hide'); }
   renderSC(); renderNS();
   if(location.hash==='#tab-ns') document.querySelector('.tabs button[data-t=ns]').click();
