@@ -5,7 +5,7 @@
 // Lần đầu: đặt thêm SEED_REFRESH_TOKEN để tạo state.enc.
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const { CFG, flatRecords } = require('../lib/core.js');
-const { reportSuaChua, reportNganSach } = require('../lib/compute.js');
+const { reportSuaChua, reportNganSach, duLieuTrang } = require('../lib/compute.js');
 
 const LARK = 'https://open.larksuite.com', LARK_WEB = 'https://thirtyshine.sg.larksuite.com/base/';
 const ROOT = path.join(__dirname, '..'), STATE = path.join(ROOT, 'state.enc'), DATA = path.join(ROOT, 'data.enc.json');
@@ -81,7 +81,7 @@ async function fetchAll(c, tok) {
     let dm = {}; try { dm = JSON.parse(process.env.DINH_MUC || '{}'); } catch (e) {}
     const data = {
       capNhatLuc: now, loi: '', giay: 0,
-      sc: reportSuaChua(T, now, C), ns: reportNganSach(C, now, dm), dinhMuc: dm,
+      ns: reportNganSach(C, now, dm), v2: duLieuTrang(T, now, C), dinhMuc: dm,
       link: { theApp: CFG.THE.app, theTable: CFG.THE.table, web: LARK_WEB }
     };
     data.giay = Math.round((Date.now() - now) / 100) / 10;

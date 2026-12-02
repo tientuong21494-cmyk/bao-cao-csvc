@@ -73,22 +73,35 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin:4px 0}
 .dm label{font-size:12px;color:var(--text-secondary)}
 .dm input{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-primary);text-align:right}
 .btn{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:8px 16px;cursor:pointer}
-.hide{display:none}
+.hide,.lock.hide{display:none}
 .empty{color:var(--text-secondary);padding:30px;text-align:center}
 @media (max-width:640px){.grid2{grid-template-columns:1fr}}
 .lock{display:flex;justify-content:center;padding:60px 16px}.lock form{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:24px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}.lock h2{margin:0;color:var(--accent)}.lock input[type=password]{padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text-primary);font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:16px;position:sticky;top:96px;z-index:4}
+.filters label{display:flex;flex-direction:column;font-size:11.5px;color:var(--text-secondary);gap:3px}
+.filters select{font:inherit;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-primary);min-width:150px}
+.lnk{font:inherit;background:none;border:0;color:var(--series-1);font-weight:600;cursor:pointer;padding:6px 4px}
+.sec{display:flex;gap:10px;align-items:flex-start;margin:22px 0 10px}.sec .no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}.sec h2{font-size:17px;margin:1px 0 0}.sec .note{font-size:12px;color:var(--text-secondary)}
+.card h3{font-size:14px;margin:0 0 6px}
+.bar{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden;margin:6px 0 3px}.bar i{display:block;height:100%;border-radius:3px}
+.mini{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--text-secondary);margin-top:6px}.mini b{color:var(--text-primary)}.muted{font-style:italic}
+.nvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}.nv{margin-bottom:0}
+.nvk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 8px}.nvk button{font:inherit;font-size:11.5px;color:var(--text-secondary);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 6px;cursor:pointer;text-align:left;line-height:1.25}.nvk button b{display:block;font-size:22px;color:var(--text-primary);font-variant-numeric:tabular-nums}.nvk button.crit{border-left:3px solid var(--critical)}.nvk button.ser{border-left:3px solid var(--serious)}.nvk button:hover{border-color:var(--series-1)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.chips button{font:inherit;font-size:12.5px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);border-radius:99px;padding:5px 12px;cursor:pointer}.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dq{margin:0;padding-left:18px}.dq li{margin:4px 0}
+@media (max-width:640px){.nvs{grid-template-columns:1fr}.nvk{grid-template-columns:repeat(3,1fr)}.filters{position:static}}
 </style>
 </head>
 <body>
 <header>
   <h1>Báo cáo CSVC</h1>
   <div class="sub" id="sub"></div>
-  <div class="tabs"><button data-t="sc" class="on">Sửa chữa CSVC</button><button data-t="ns">Ngân sách CSVC</button></div>
+  <div class="tabs"><button data-t="tq" class="on">Tổng quan &amp; điều phối</button><button data-t="ns">Ngân sách chi tiết</button></div>
 </header>
 <div id="lock" class="lock"><form id="lf"><h2>Báo cáo CSVC</h2><div class="note">Nhập mật khẩu để xem báo cáo</div><input id="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu"><label class="note"><input id="nho" type="checkbox" checked> Nhớ trên máy này</label><button class="btn" type="submit">Xem báo cáo</button><div id="lm" class="note"></div></form></div>
 <main id="main" class="hide">
   <div id="err" class="err hide"></div>
-  <section id="sc"></section>
+  <section id="tq"></section>
   <section id="ns" class="hide"></section>
 </main>
 <div class="tip" id="tip"></div>
@@ -104,7 +117,7 @@ function col(name){ return getComputedStyle(document.documentElement).getPropert
 // ---------- khung ----------
 document.querySelectorAll('.tabs button').forEach(function(b){ b.onclick=function(){
   document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
-  ['sc','ns'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==b.dataset.t);});
+  ['tq','ns'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==b.dataset.t);});
 };});
 var tip=document.getElementById('tip');
 function showTip(e,html){ tip.innerHTML=html; tip.style.display='block'; var x=e.clientX+14, y=e.clientY+14+window.scrollY;
@@ -180,47 +193,160 @@ function delta(cur, prev, lowerIsBetter){
   return '<span class="badge '+(better?'b-good':'b-crit')+'"><i>'+(d<0?'▼':'▲')+'</i>'+nf.format(Math.abs(Math.round(d)))+'% so với tháng trước</span>';
 }
 
-// ---------- TAB 1: SỬA CHỮA ----------
-function renderSC(){
-  var a=D.sc, box=document.getElementById('sc'); if(!a){ box.innerHTML='<div class="empty">Chưa có dữ liệu. Chạy hàm capNhat lần đầu trong Apps Script.</div>'; return; }
-  var K=a.kpi, row=function(i){return K[i]||[];};
-  var tb=row(1), tv=row(2), mo=row(7), qh=row(8), tc=row(9), cd=row(10);
-  var s='<div class="kpis">'+
-    kpi('⏱ Thời gian xử lý trung bình – 30 ngày gần nhất', f(tb[1])+' <span style="font-size:15px;font-weight:600">giờ</span>', '≈ '+(typeof tb[1]==='number'?nf.format(Math.round(tb[1]/24*10)/10):'–')+' ngày · tháng trước '+f(tb[3])+' giờ<br>'+delta(tb[1],tb[3],true),'hero')+
-    kpi('Trung vị – 30 ngày', f(tv[1])+' giờ', 'một nửa số thẻ xong nhanh hơn')+
-    kpi('Thẻ đang mở', f(mo[1]), 'chưa nghiệm thu')+
-    kpi('Quá hạn (8–90 ngày)', f(qh[1]), '<span class="badge b-crit"><i>●</i>Cần xử lý</span>')+
-    kpi('Tồn cũ > 90 ngày', f(tc[1]), '<span class="badge b-ser"><i>●</i>Rà soát đóng thẻ</span>')+
-    kpi('Đang chờ duyệt', f(cd[1]), '')+
-    (row(11).length?kpi('TG xử lý TB tính cả thẻ chưa xong', f(row(11)[1])+' giờ', 'thẻ lên 30 ngày, thẻ chưa xong tính đến hiện tại'):'')+
-    (row(12).length?kpi('Đã chi tiền, chưa nghiệm thu', f(row(12)[1]), '<span class="badge b-ser"><i>●</i>Nhắc salon nghiệm thu</span>'):'')+
+
+// ---------- TAB 1: TỔNG QUAN & ĐIỀU PHỐI (bố cục theo luồng phễu) ----------
+var V, NOW, DAY=864e5, HR=36e5, F={per:'30',mien:'',gd:'',nv:'',nhom:''}, DS='qh';
+function vnD(ms){ return new Date(+ms+7*HR); }
+function ymOf(ms){ var d=vnD(ms); return d.getUTCFullYear()*100+d.getUTCMonth()+1; }
+function dstr(ms){ if(!ms)return ''; var d=vnD(ms); return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+'/'+d.getUTCFullYear(); }
+function hOf(t){ if(!(t.d&&!t.b&&t.d>=t.c))return null; var h=(t.d-t.c)/HR; return h>V.maxNgay*24?null:h; }
+function isOpen(t){ return !t.d&&t.du!==3; }
+function tuoi(t){ return Math.floor((NOW-t.c)/DAY); }
+function isQH(t){ var a=tuoi(t); return isOpen(t)&&a>V.quaHan&&a<=V.tonCu; }
+function isDuyet(t){ return t.du===1||t.du===2; }
+function avgA(a){ return a.length?a.reduce(function(s,x){return s+x;},0)/a.length:null; }
+function medA(a){ if(!a.length)return null; var b=a.slice().sort(function(x,y){return x-y;}),m=b.length>>1; return b.length%2?b[m]:(b[m-1]+b[m])/2; }
+function r1(x){ return x===null||x===undefined?null:Math.round(x*10)/10; }
+function pc(a,b){ return b?Math.round(a/b*1000)/10:null; }
+function pcs(a,b){ var p=pc(a,b); return p===null?'–':nf.format(p)+'%'; }
+function gio(h){ return h===null?'–':nf.format(r1(h))+' giờ'; }
+function ngay(h){ return h===null?'':'≈ '+nf.format(Math.round(h/24*10)/10)+' ngày'; }
+function mienOf(g){ return (V.mien||{})[g]||''; }
+function ky(){ // khoảng thời gian đang xem + kỳ trước
+  if(F.per==='30') return {ten:'30 ngày gần nhất',tenTruoc:'30 ngày trước đó',in:function(ms){return ms>NOW-30*DAY&&ms<=NOW;},truoc:function(ms){return ms>NOW-60*DAY&&ms<=NOW-30*DAY;}};
+  var k=+F.per, pk=k%100===1?(Math.floor(k/100)-1)*100+12:k-1;
+  return {ten:'Tháng '+(k%100)+'/'+Math.floor(k/100),tenTruoc:'tháng '+(pk%100),k:k,in:function(ms){return ms&&ymOf(ms)===k;},truoc:function(ms){return ms&&ymOf(ms)===pk;}};
+}
+function locThe(){ return V.the.filter(function(t){ return (!F.mien||mienOf(t.g)===F.mien)&&(!F.gd||t.g===F.gd)&&(!F.nv||t.nv===F.nv)&&(!F.nhom||t.n===F.nhom); }); }
+function locChi(base){
+  var set=null; if(F.nv||F.nhom){ set={}; base.forEach(function(t){set[t.m]=1;}); }
+  return V.chi.filter(function(p){ return (!F.mien||mienOf(p.g)===F.mien)&&(!F.gd||p.g===F.gd)&&(!set||set[p.the]); });
+}
+function linkThe(t){ var l=D.link||{}; return l.web+l.theApp+'?table='+l.theTable+'&record='+t.i; }
+function opts(list,cur,all){ return '<option value="">'+all+'</option>'+list.map(function(x){return '<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>';}).join(''); }
+function uniq(a){ return Array.from(new Set(a.filter(Boolean))).sort(function(x,y){return x.localeCompare(y,'vi');}); }
+function sec(n,t,note){ return '<div class="sec"><span class="no">'+n+'</span><div><h2>'+t+'</h2>'+(note?'<div class="note">'+note+'</div>':'')+'</div></div>'; }
+
+// phễu ngang: steps=[{ten,v,phu}]
+function funnel(box, steps){
+  var W=560,rowH=46,L=150,R=12,max=Math.max.apply(null,steps.map(function(s){return s.v;}).concat([1])),iw=W-L-R, H=rowH*steps.length+4;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Phễu">';
+  steps.forEach(function(st,i){ var y=2+i*rowH, w=Math.max(iw*st.v/max,3), x=L+(iw-w)/2;
+    s+='<text x="'+(L-10)+'" y="'+(y+17)+'" text-anchor="end" style="fill:var(--text-primary);font-weight:600;font-size:12px">'+esc(st.ten)+'</text>';
+    if(st.phu) s+='<text x="'+(L-10)+'" y="'+(y+32)+'" text-anchor="end" style="font-size:10.5px">'+esc(st.phu)+'</text>';
+    s+='<rect x="'+x+'" y="'+(y+3)+'" width="'+w+'" height="'+(rowH-12)+'" rx="4" fill="'+(st.mau||col('--series-1'))+'" opacity="'+(1-i*0.12)+'"/>';
+    s+='<text x="'+(L+iw/2)+'" y="'+(y+rowH/2+1)+'" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:13px;paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:2px">'+nf.format(st.v)+(i?'  ·  '+pcs(st.v,steps[i-1].v):'')+'</text>'; });
+  box.innerHTML=s+'</svg>';
+}
+
+function renderTQ(){
+  var box=document.getElementById('tq'); V=D.v2; if(!V){ box.innerHTML='<div class="empty">Dữ liệu chưa có định dạng mới – chờ lần cập nhật tiếp theo.</div>'; return; }
+  NOW=D.capNhatLuc||Date.now();
+  var K=ky(), base=locThe(), chi=locChi(base);
+  // ---- bộ lọc ----
+  var thangs=uniq(V.the.map(function(t){return String(ymOf(t.c));})).filter(function(k){return +k>=ymOf(NOW)-100;}).reverse();
+  var s='<div class="filters">'+
+    '<label>Kỳ<select id="fPer"><option value="30"'+(F.per==='30'?' selected':'')+'>30 ngày gần nhất</option>'+thangs.map(function(k){return '<option value="'+k+'"'+(F.per===k?' selected':'')+'>Tháng '+(k%100)+'/'+Math.floor(k/100)+'</option>';}).join('')+'</select></label>'+
+    '<label>Miền<select id="fMien">'+opts(uniq(Object.keys(V.mien||{}).map(function(g){return V.mien[g];})),F.mien,'Tất cả')+'</select></label>'+
+    '<label>GĐKV<select id="fGd">'+opts(uniq(V.the.filter(function(t){return !F.mien||mienOf(t.g)===F.mien;}).map(function(t){return t.g;})),F.gd,'Tất cả')+'</select></label>'+
+    '<label>NV CSVC<select id="fNv">'+opts(uniq(V.the.map(function(t){return t.nv;})),F.nv,'Tất cả')+'</select></label>'+
+    '<label>Nhóm thiết bị<select id="fNhom">'+opts(uniq(V.the.map(function(t){return t.n;})),F.nhom,'Tất cả')+'</select></label>'+
+    ((F.mien||F.gd||F.nv||F.nhom||F.per!=='30')?'<button class="lnk" id="fClr">Bỏ lọc</button>':'')+'</div>';
+
+  // ---- 1. chỉ số chính ----
+  var xong=base.filter(function(t){return t.d&&K.in(t.d);}), xongT=base.filter(function(t){return t.d&&K.truoc(t.d);});
+  var hX=xong.map(hOf).filter(function(h){return h!==null;}), hT=xongT.map(hOf).filter(function(h){return h!==null;});
+  var tb=avgA(hX), tbT=avgA(hT), tv=medA(hX);
+  var lenK=base.filter(function(t){return K.in(t.c)&&isDuyet(t);});
+  var hAll=lenK.map(function(t){ var h=hOf(t); return h!==null?h:(isOpen(t)?(NOW-t.c)/HR:null); }).filter(function(h){return h!==null;});
+  var ok=chi.filter(function(p){return p.st==='Approved'&&(K.k?(p.y*100+p.th===K.k):K.in(p.c));}), tienOk=ok.reduce(function(a,p){return a+p.tien;},0);
+  var dm=(K.k&&!F.mien&&!F.gd&&!F.nv&&!F.nhom)?(D.dinhMuc||{})[K.k%100]:null;
+  var mo=base.filter(isOpen), qh=mo.filter(isQH), ur=chi.filter(function(p){return p.st==='Under Review';});
+  s+=sec(1,'Chỉ số chính – '+K.ten,'Thời gian xử lý = từ lúc SM lên thẻ đến lúc salon nghiệm thu. So sánh với '+K.tenTruoc+'.');
+  s+='<div class="kpis">'+
+    kpi('⏱ Thời gian xử lý trung bình', (tb===null?'–':nf.format(r1(tb)))+' <span style="font-size:15px;font-weight:600">giờ</span>', ngay(tb)+' · trung vị '+gio(tv)+' · '+nf.format(hX.length)+' thẻ xong<br>'+K.tenTruoc+': '+gio(tbT)+' '+delta(tb,tbT,true),'hero')+
+    kpi('TG tính cả thẻ chưa xong', gio(avgA(hAll)), 'thẻ được duyệt lên trong kỳ, thẻ chưa xong tính đến hiện tại')+
+    kpi('💰 Chi phí CSVC đã duyệt', money(tienOk), dm?('<div class="bar"><i style="width:'+Math.min(100,pc(tienOk,dm))+'%;background:'+(tienOk>dm?'var(--critical)':'var(--series-1)')+'"></i></div>'+pcs(tienOk,dm)+' mục tiêu '+money(dm)):(nf.format(ok.length)+' phiếu'+(K.k?' · chưa có mục tiêu tháng':'')))+
+    kpi('Thẻ đang mở', f(mo.length), 'hiện tại, chưa nghiệm thu')+
+    kpi('Quá hạn (8–'+V.tonCu+' ngày)', f(qh.length), '<span class="badge b-crit"><i>●</i>Cần xử lý</span>')+
+    kpi('Phiếu chi chờ duyệt', f(ur.length), money(ur.reduce(function(a,p){return a+p.tien;},0))+' đ')+
   '</div>';
-  if(a.pheuSC){
-    s+='<div class="card"><h2>Phễu sửa chữa theo tháng lên thẻ</h2><div class="note">Thẻ lên → được duyệt → đã nghiệm thu. Mục tiêu: số nghiệm thu gần bằng số được duyệt (tỷ lệ ≈ 100%) trong thời gian ngắn nhất. Cột cuối tính cả thẻ chưa xong (đến thời điểm hiện tại).</div>'+table(a.pheuSC)+'</div>';
-    s+='<div class="card"><h2>Phễu thanh toán theo tháng lên thẻ</h2><div class="note">Thẻ được duyệt → có phiếu xin chi → chi được duyệt → đã thanh toán. Base chi phí chưa có cột ngày duyệt / ngày thanh toán nên mới đo được thời gian từ lúc lên thẻ đến lúc xin chi.</div>'+table(a.pheuTT)+'</div>';
-    s+='<div class="card"><details><summary>Thời gian xử lý theo nhánh (tự xử lý / thuê ngoài – mua vật tư)</summary><div class="note">Cột "Trạng thái duyệt" từ T8/2026 gần như luôn là "nội bộ", nên tạm tách nhánh theo việc thẻ có phiếu xin chi phí hay không.</div>'+table(a.nhanh)+'</details></div>';
+
+  // ---- 2. phễu ----
+  var L=base.filter(function(t){return K.in(t.c);}), Du=L.filter(isDuyet), NT=Du.filter(function(t){return t.d;}), Ch=Du.filter(function(t){return t.ch;}), Ok=Du.filter(function(t){return t.ok;}), Tt=Du.filter(function(t){return t.tt;});
+  var hNT=medA(NT.map(hOf).filter(function(h){return h!==null;})), dXin=medA(Ch.filter(function(t){return t.x&&t.x>=t.c;}).map(function(t){return (t.x-t.c)/DAY;}));
+  s+=sec(2,'Phễu thẻ lên trong kỳ','Mục tiêu: số ra gần bằng số vào (tỷ lệ ≈ 100%) trong thời gian ngắn nhất. % trên thanh = tỷ lệ chuyển từ bước trước.');
+  s+='<div class="grid2"><div class="card"><h3>Phễu sửa chữa</h3><div class="chart" id="fSC"></div><div class="mini">'+
+      '<span>Đang xử lý / chờ phương án: <b>'+nf.format(Du.length-NT.length)+'</b></span><span>Không duyệt: <b>'+nf.format(L.filter(function(t){return t.du===3;}).length)+'</b></span><span>Lên → nghiệm thu (trung vị): <b>'+gio(hNT)+'</b></span></div></div>'+
+    '<div class="card"><h3>Phễu thanh toán</h3><div class="chart" id="fTT"></div><div class="mini">'+
+      '<span>Đang chờ duyệt chi: <b>'+nf.format(Du.filter(function(t){return t.cho;}).length)+'</b></span><span>Lên thẻ → xin chi (trung vị): <b>'+(dXin===null?'–':nf.format(r1(dXin))+' ngày')+'</b></span><span class="muted">Base chi phí chưa có ngày duyệt / ngày trả tiền</span></div></div></div>';
+  var nh=[['Nhánh','Thẻ xong','TG TB','Trung vị']];
+  [['Có xin chi phí (thuê ngoài / mua vật tư)',1],['Không xin chi phí (CSVC tự xử lý)',0]].forEach(function(b){ var a=xong.filter(function(t){return t.ch===b[1];}).map(hOf).filter(function(h){return h!==null;}); nh.push([b[0],a.length,gio(avgA(a)),gio(medA(a))]); });
+  s+='<div class="card"><details><summary>Thời gian xử lý theo nhánh (thẻ nghiệm thu trong kỳ)</summary><div class="note">Cột "Trạng thái duyệt" từ T8/2026 gần như luôn ghi "nội bộ" nên tạm tách nhánh theo việc thẻ có phiếu xin chi phí hay không.</div>'+table(nh)+'</details></div>';
+
+  // ---- 3. điều phối ----
+  var nvs=uniq(base.map(function(t){return t.nv;}));
+  s+=sec(3,'Điều phối – việc đang mở','Tình trạng hiện tại (không theo kỳ). Bấm vào ô số để xem danh sách bên dưới.');
+  s+='<div class="nvs">'+nvs.map(function(n){ var a=mo.filter(function(t){return t.nv===n;}); var o=a.slice().filter(function(t){return tuoi(t)<=V.tonCu;}).sort(function(x,y){return x.c-y.c;})[0];
+    return '<div class="card nv"><h3>'+esc(n)+'</h3><div class="nvk">'+
+      '<button data-nv="'+esc(n)+'" data-ds="moi"><b>'+a.filter(function(t){return tuoi(t)<=V.quaHan;}).length+'</b>Mới ≤ '+V.quaHan+' ngày</button>'+
+      '<button data-nv="'+esc(n)+'" data-ds="qh" class="crit"><b>'+a.filter(isQH).length+'</b>Quá hạn</button>'+
+      '<button data-nv="'+esc(n)+'" data-ds="cho"><b>'+a.filter(function(t){return t.cho;}).length+'</b>Chờ duyệt chi</button>'+
+      '<button data-nv="'+esc(n)+'" data-ds="chi"><b>'+a.filter(function(t){return t.ok;}).length+'</b>Đã chi, chưa NT</button>'+
+      '<button data-nv="'+esc(n)+'" data-ds="ton" class="ser"><b>'+a.filter(function(t){return tuoi(t)>V.tonCu;}).length+'</b>Tồn > '+V.tonCu+' ngày</button></div>'+
+      (o?'<div class="note">Lâu nhất (≤ '+V.tonCu+' ngày): <a href="'+linkThe(o)+'" target="_blank" rel="noopener">'+esc(o.m)+'</a> · '+esc(o.s)+' · '+esc(o.n)+' · '+tuoi(o)+' ngày</div>':'')+'</div>'; }).join('')+'</div>';
+  var DSL={moi:'Mới ≤ '+V.quaHan+' ngày',qh:'Quá hạn ('+(V.quaHan+1)+'–'+V.tonCu+' ngày)',cho:'Chờ duyệt chi',chi:'Đã chi, chưa nghiệm thu',ton:'Tồn > '+V.tonCu+' ngày'};
+  s+='<div class="card"><div class="chips">'+Object.keys(DSL).map(function(k){return '<button data-ds="'+k+'" class="'+(DS===k?'on':'')+'">'+DSL[k]+'</button>';}).join('')+'</div>'+
+     '<div class="tools"><input id="q" placeholder="Tìm salon, thiết bị, mô tả…"></div><div class="note" id="dsNote"></div><div id="dsList"></div></div>';
+
+  // ---- 4. phân tích ----
+  s+=sec(4,'Phân tích','Xu hướng 12 tháng và chi tiết theo GĐKV, nhóm thiết bị trong kỳ đang xem.');
+  s+='<div class="grid2"><div class="card"><h3>Thời gian xử lý TB theo tháng nghiệm thu (giờ)</h3><div class="chart" id="c1"></div></div>'+
+     '<div class="card"><h3>Thẻ lên và thẻ nghiệm thu theo tháng</h3><div class="note">Không tính ngày đóng thẻ hàng loạt</div><div class="legend"><span><b style="background:var(--series-1)"></b>Lên thẻ</span><span><b style="background:var(--series-2)"></b>Nghiệm thu</span></div><div class="chart" id="c2"></div></div></div>';
+  function bang(key,lab,withMien){
+    var ks=uniq(base.map(function(t){return t[key];})), rows=[[].concat(withMien?['Miền']:[],[lab,'Lên thẻ','Nghiệm thu','TG TB (giờ)','Đang mở','Quá hạn','Tồn > '+V.tonCu+' ngày','Chi đã duyệt (đ)'])];
+    ks.forEach(function(k){ var a=base.filter(function(t){return t[key]===k;}), o=a.filter(isOpen), x=a.filter(function(t){return t.d&&K.in(t.d);});
+      var tien=key==='g'?ok.filter(function(p){return p.g===k;}).reduce(function(s,p){return s+p.tien;},0):a.filter(function(t){return t.ok&&K.in(t.c);}).reduce(function(s,t){return s+t.tien;},0);
+      rows.push([].concat(withMien?[mienOf(k)]:[],[k,a.filter(function(t){return K.in(t.c);}).length,x.length,r1(avgA(x.map(hOf).filter(function(h){return h!==null;}))),o.length,o.filter(isQH).length,o.filter(function(t){return tuoi(t)>V.tonCu;}).length,tien])); });
+    var qi=withMien?6:5; return [rows[0]].concat(rows.slice(1).sort(function(a,b){return b[qi]-a[qi];}));
   }
-  s+='<div class="grid2"><div class="card"><h2>Thời gian xử lý trung bình theo tháng lên thẻ</h2><div class="note">Giờ, từ lúc SM lên thẻ đến lúc salon nghiệm thu. Không tính tháng đang chạy (chưa đủ dữ liệu)</div><div class="chart" id="c1"></div></div>'+
-     '<div class="card"><h2>Thẻ lên và thẻ đã nghiệm thu theo tháng</h2><div class="legend"><span><b style="background:var(--series-1)"></b>Lên thẻ</span><span><b style="background:var(--series-2)"></b>Đã nghiệm thu</span></div><div class="chart" id="c2"></div></div></div>';
-  s+='<div class="grid2" style="grid-template-columns:minmax(320px,1fr) minmax(420px,1.6fr)"><div class="card"><h2>Tuổi các thẻ đang mở</h2><div class="note">Số thẻ chưa nghiệm thu theo số ngày từ lúc lên thẻ. Đỏ = quá hạn, cam = tồn cũ</div><div class="chart" id="c3"></div></div>'+
-     '<div class="card"><h2>Theo GĐKV (30 ngày gần nhất)</h2>'+table(a.gdkv)+'</div></div>';
-  s+='<div class="card"><h2>Theo nhóm thiết bị (30 ngày gần nhất)</h2>'+table(a.nhom,{max:360})+'</div>';
-  s+='<div class="card"><details><summary>Phễu thẻ theo tháng lên thẻ (bảng đầy đủ)</summary><div class="note">Đọc theo hàng: trong số thẻ lên tháng đó, bao nhiêu được duyệt, đã nghiệm thu, đã thanh toán, còn mở.</div>'+table(a.pheu)+'</details>'+
-     '<details><summary>Bảng chỉ số và cách tính</summary>'+table(a.kpi)+'</details></div>';
-  var gds=Array.from(new Set(a.quahan.slice(1).map(function(r){return r[4];}))).sort();
-  s+='<div class="card"><h2>Thẻ quá hạn – mở 8–90 ngày ('+f(a.quahan.length-1)+' thẻ)</h2><div class="note">Lâu nhất lên đầu. Bấm mã phiếu để mở thẻ trên Lark.</div>'+
-     '<div class="tools"><input id="q" placeholder="Tìm salon, thiết bị, mô tả, nhân viên…"><select id="g"><option value="">Tất cả GĐKV</option>'+gds.map(function(g){return '<option>'+esc(g)+'</option>';}).join('')+'</select></div><div id="qhList"></div></div>';
-  if(a.chuaNT) s+='<div class="card"><details><summary>Đã chi tiền nhưng salon chưa nghiệm thu ('+f(a.chuaNT.length-1)+' thẻ)</summary><div class="note">Lâu nhất lên đầu. Các thẻ này có thể đã sửa xong nhưng chưa nghiệm thu nên vẫn bị tính là đang mở. Bấm mã phiếu để mở thẻ.</div><div id="ntList"></div></details></div>';
+  var bg=bang('g','GĐKV',true), bn=bang('n','Nhóm thiết bị',false);
+  s+='<div class="card"><h3>Theo GĐKV</h3><div class="note">Sắp theo số thẻ quá hạn. Lên thẻ, nghiệm thu, TG và chi phí tính trong kỳ; đang mở / quá hạn / tồn là hiện tại.</div>'+table(bg,{money:[8]})+'</div>';
+  s+='<div class="card"><h3>Theo nhóm thiết bị</h3>'+table(bn,{money:[7],max:420})+'</div>';
+
+  // ---- 5. chất lượng dữ liệu ----
+  var t8=V.the.filter(function(t){return t.c>=Date.UTC(2026,7,1)&&isDuyet(t);});
+  s+=sec(5,'Chất lượng dữ liệu','Các điểm làm số liệu ở trên lệch so với thực tế – cần dọn để đặt mục tiêu.');
+  s+='<div class="card"><ul class="dq">'+
+    '<li><b>'+nf.format(V.the.filter(function(t){return isOpen(t)&&t.ok;}).length)+'</b> thẻ đã có phiếu chi được duyệt nhưng salon chưa nghiệm thu → nhiều khả năng đã sửa xong nhưng vẫn bị tính là đang mở.</li>'+
+    '<li><b>'+nf.format(V.the.filter(function(t){return isOpen(t)&&tuoi(t)>V.tonCu;}).length)+'</b> thẻ mở quá '+V.tonCu+' ngày – cần rà soát đóng hoặc nghiệm thu.</li>'+
+    '<li>Từ 01/08/2026: <b>'+nf.format(t8.filter(function(t){return t.du===2;}).length)+'</b>/'+nf.format(t8.length)+' thẻ được duyệt ghi "Thợ ngoài" → cột Trạng thái duyệt chưa dùng được để tách nhánh tự sửa / thuê ngoài.</li>'+
+    '<li>Mốc "xong" lấy từ ngày sửa gần nhất của phiếu nghiệm thu; sửa phiếu sau khi nghiệm thu sẽ làm thời gian xử lý dài ra. Đã loại <b>'+nf.format(V.the.filter(function(t){return t.b;}).length)+'</b> thẻ đóng hàng loạt và ca &gt; '+V.maxNgay+' ngày.</li>'+
+    '<li>Base chi phí chưa có ngày duyệt / ngày thanh toán → phễu thanh toán chưa đo được thời gian từng khâu.</li></ul></div>';
   box.innerHTML=s;
-  if(a.chuaNT){ var lk=D.link||{}, rr=a.chuaNT.slice(1); document.getElementById('ntList').innerHTML=table([a.chuaNT[0].slice(0,-1)].concat(rr.map(function(r){return r.slice(0,-1);})),{max:520,link:function(i){return lk.web+lk.theApp+'?table='+lk.theTable+'&record='+rr[i][rr[i].length-1];}}); }
-  var P=a.pheu.slice(1), cats=P.map(function(r){return r[0].split('/')[0];});
-  lineChart(document.getElementById('c1'), cats.slice(0,-1), P.slice(0,-1).map(function(r){return r[10];}), {name:'TG xử lý TB',unit:' giờ',label:'Thời gian xử lý trung bình theo tháng'});
-  barChart(document.getElementById('c2'), cats, [{name:'Lên thẻ',color:col('--series-1'),values:P.map(function(r){return r[1];})},{name:'Đã nghiệm thu',color:col('--series-2'),values:P.map(function(r){return r[6];})}], {label:'Thẻ lên và đã nghiệm thu'});
-  var tu=a.tuoi.slice(1); hbar(document.getElementById('c3'), tu.map(function(r){return r[0];}), tu.map(function(r){return r[1];}), {colors:[col('--series-1'),col('--series-1'),col('--critical'),col('--critical'),col('--serious')]});
-  var link=D.link||{}; function drawQ(){ var q=document.getElementById('q').value.toLowerCase(), g=document.getElementById('g').value;
-    var rows=a.quahan.slice(1).filter(function(r){ return (!g||r[4]===g)&&(!q||r.join(' ').toLowerCase().indexOf(q)>=0); });
-    document.getElementById('qhList').innerHTML=table([a.quahan[0].slice(0,-1)].concat(rows.map(function(r){return r.slice(0,-1);})),{link:function(i){return link.web+link.theApp+'?table='+link.theTable+'&record='+rows[i][rows[i].length-1];}}); }
-  document.getElementById('q').oninput=drawQ; document.getElementById('g').onchange=drawQ; drawQ();
+
+  // ---- vẽ ----
+  funnel(document.getElementById('fSC'),[{ten:'Thẻ lên',v:L.length},{ten:'Được duyệt',v:Du.length},{ten:'Đã nghiệm thu',v:NT.length,phu:'trung vị '+gio(hNT)}]);
+  funnel(document.getElementById('fTT'),[{ten:'Thẻ được duyệt',v:Du.length},{ten:'Có phiếu xin chi',v:Ch.length,phu:dXin===null?'':'sau '+nf.format(r1(dXin))+' ngày'},{ten:'Chi được duyệt',v:Ok.length},{ten:'Đã thanh toán',v:Tt.length}].map(function(x){x.mau=col('--series-2');return x;}));
+  var ms=[]; for(var i=11;i>=0;i--){ var d=vnD(NOW); var y=d.getUTCFullYear(), m=d.getUTCMonth()+1-i; while(m<1){m+=12;y--;} ms.push(y*100+m); }
+  var cats=ms.map(function(k){return 'T'+(k%100);});
+  lineChart(document.getElementById('c1'),cats,ms.map(function(k){ return r1(avgA(base.filter(function(t){return t.d&&ymOf(t.d)===k;}).map(hOf).filter(function(h){return h!==null;}))); }),{name:'TG xử lý TB',unit:' giờ',label:'Thời gian xử lý trung bình theo tháng'});
+  barChart(document.getElementById('c2'),cats,[{name:'Lên thẻ',color:col('--series-1'),values:ms.map(function(k){return base.filter(function(t){return ymOf(t.c)===k;}).length;})},{name:'Nghiệm thu',color:col('--series-2'),values:ms.map(function(k){return base.filter(function(t){return t.d&&!t.b&&ymOf(t.d)===k;}).length;})}],{label:'Thẻ lên và nghiệm thu'});
+
+  function veDS(){
+    var q=(document.getElementById('q').value||'').toLowerCase();
+    var flt={moi:function(t){return tuoi(t)<=V.quaHan;},qh:isQH,cho:function(t){return t.cho;},chi:function(t){return t.ok;},ton:function(t){return tuoi(t)>V.tonCu;}}[DS];
+    var a=mo.filter(flt).filter(function(t){ return !q||[t.m,t.s,t.g,t.nv,t.n,t.tb,t.mt].join(' ').toLowerCase().indexOf(q)>=0; }).sort(function(x,y){return x.c-y.c;});
+    document.getElementById('dsNote').textContent=nf.format(a.length)+' thẻ · lâu nhất lên đầu · bấm mã phiếu để mở thẻ trên Lark'+(F.nv?' · NV: '+F.nv:'');
+    document.getElementById('dsList').innerHTML=table([['Mã phiếu','Ngày lên','Tuổi (ngày)','Salon','GĐKV','NV CSVC','Nhóm thiết bị','Thiết bị','Mô tả','Chi phí','Mức độ']].concat(a.map(function(t){
+      return [t.m,dstr(t.c),tuoi(t),t.s,t.g,t.nv,t.n,t.tb,t.mt,t.ok?(t.tt?'Đã thanh toán ':'Đã duyệt ')+nf.format(t.tien):(t.cho?'Chờ duyệt':''),t.md]; })),{max:560,link:function(i){return linkThe(a[i]);}});
+  }
+  document.getElementById('q').oninput=veDS;
+  box.querySelectorAll('.chips button').forEach(function(b){ b.onclick=function(){ DS=b.dataset.ds; box.querySelectorAll('.chips button').forEach(function(x){x.classList.toggle('on',x===b);}); veDS(); }; });
+  box.querySelectorAll('.nvk button').forEach(function(b){ b.onclick=function(){ F.nv=b.dataset.nv; DS=b.dataset.ds; renderTQ(); var e=document.getElementById('dsList'); if(e)e.scrollIntoView({behavior:'smooth',block:'start'}); }; });
+  veDS();
+  [['fPer','per'],['fMien','mien'],['fGd','gd'],['fNv','nv'],['fNhom','nhom']].forEach(function(p){ document.getElementById(p[0]).onchange=function(e){ F[p[1]]=e.target.value; if(p[1]==='mien')F.gd=''; renderTQ(); }; });
+  var c=document.getElementById('fClr'); if(c)c.onclick=function(){ F={per:'30',mien:'',gd:'',nv:'',nhom:''}; renderTQ(); };
 }
 
 // ---------- TAB 2: NGÂN SÁCH ----------
@@ -248,7 +374,7 @@ function start(){
   var t=D.capNhatLuc?new Date(D.capNhatLuc):null;
   document.getElementById('sub').textContent='Cập nhật lúc '+(t?t.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'–')+' · tự động 2 tiếng/lần (8h–22h) · Nguồn: Lark Base Báo hỏng – Sửa chữa CSVC & Chi phí vận hành';
   if(D.loi){ var e=document.getElementById('err'); e.textContent='⚠ '+D.loi; e.classList.remove('hide'); }
-  renderSC(); renderNS();
+  renderTQ(); renderNS();
   if(location.hash==='#tab-ns') document.querySelector('.tabs button[data-t=ns]').click();
 }
 // ---------- mở khóa: tải dữ liệu đã mã hóa, giải mã bằng mật khẩu ----------
