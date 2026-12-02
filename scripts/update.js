@@ -78,10 +78,14 @@ async function fetchAll(c, tok) {
     const tok = await userToken();
     const T = flatRecords(await fetchAll(CFG.THE, tok), CFG.THE.fields);
     const C = flatRecords(await fetchAll(CFG.CP, tok), CFG.CP.fields);
+    const N = flatRecords(await fetchAll(CFG.NT, tok), CFG.NT.fields);
     let dm = {}; try { dm = JSON.parse(process.env.DINH_MUC || '{}'); } catch (e) {}
+    // mốc duyệt / thanh toán ghi từ các lần cập nhật trước (nằm trong data.enc.json)
+    let mocCu = null; try { mocCu = decView(JSON.parse(fs.readFileSync(DATA, 'utf8'))).moc || null; } catch (e) { console.log('Chưa có mốc cũ – bắt đầu ghi từ lần này'); }
+    const v2 = duLieuTrang(T, now, C, N, mocCu), moc = v2.moc; delete v2.moc;
     const data = {
       capNhatLuc: now, loi: '', giay: 0,
-      ns: reportNganSach(C, now, dm), v2: duLieuTrang(T, now, C), dinhMuc: dm,
+      ns: reportNganSach(C, now, dm), v2: v2, moc: moc, dinhMuc: dm,
       link: { theApp: CFG.THE.app, theTable: CFG.THE.table, web: LARK_WEB }
     };
     data.giay = Math.round((Date.now() - now) / 100) / 10;
