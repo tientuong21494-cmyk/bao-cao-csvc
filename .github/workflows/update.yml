@@ -3,7 +3,7 @@ name: Cập nhật báo cáo CSVC
 on:
   schedule:
     # Giờ UTC = giờ Việt Nam − 7  →  2 tiếng một lần từ 8h đến 22h
-    - cron: '0 1,3,5,7,9,11,13,15 * * *'
+    - cron: '5 1,3,5,7,9,11,13,15 * * *'
   workflow_dispatch: {}
 
 permissions:
