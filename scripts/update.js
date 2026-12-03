@@ -82,7 +82,8 @@ async function fetchAll(c, tok) {
     let dm = {}; try { dm = JSON.parse(process.env.DINH_MUC || '{}'); } catch (e) {}
     // mốc duyệt / thanh toán ghi từ các lần cập nhật trước (nằm trong data.enc.json)
     let mocCu = null; try { mocCu = decView(JSON.parse(fs.readFileSync(DATA, 'utf8'))).moc || null; } catch (e) { console.log('Chưa có mốc cũ – bắt đầu ghi từ lần này'); }
-    const v2 = duLieuTrang(T, now, C, N, mocCu), moc = v2.moc; delete v2.moc;
+    let xn = null; try { xn = JSON.parse(fs.readFileSync(path.join(ROOT, 'xac-nhan.json'), 'utf8')); } catch (e) {}
+    const v2 = duLieuTrang(T, now, C, N, mocCu, xn), moc = v2.moc; delete v2.moc;
     const data = {
       capNhatLuc: now, loi: '', giay: 0,
       ns: reportNganSach(C, now, dm), v2: v2, moc: moc, dinhMuc: dm,
