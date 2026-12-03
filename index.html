@@ -139,6 +139,15 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin:4px 0}
 .ovb button:hover,.ovb button.on{border-color:var(--accent)}.ovb button i{display:block;height:12px;border-radius:2px;flex:none}.ovb button b{color:var(--text-primary)}.ovb small{color:var(--text-secondary)}
 .ovt .ovb button i{height:16px}.ovt .ovb button{font-size:13px}
 @media (max-width:700px){.ovr{grid-template-columns:1fr}}
+.dpbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+.dpb{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-1)}.dpb h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:14px}.dpb h3 b{font-size:24px}
+.dp-all{border:2px solid var(--accent)}.dpb.dp-do{background:var(--critical-soft);border-color:var(--critical)}.dpb.dp-do h3{color:var(--critical)}.dpb.dp-cam{background:var(--serious-soft);border-color:var(--serious)}.dpb.dp-cam h3{color:#c2561f}.dpb.dp-xanh{background:var(--good-soft);border-color:var(--good)}.dpb.dp-xanh h3{color:var(--good)}
+.dpr{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dpr button{display:flex;justify-content:space-between;align-items:center;font:inherit;font-size:12px;background:rgba(255,255,255,.6);border:1px solid transparent;border-radius:8px;padding:6px 8px;cursor:pointer;color:var(--text-secondary)}.dpr button b{font-size:15px;color:var(--text-primary)}.dpr button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.dpr button.on,.dpr button:hover{border-color:var(--accent)}
+.dpf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:8px}.dpf label{display:flex;flex-direction:column;font-size:11px;color:var(--text-secondary);gap:3px}.dpf select,.dpf input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);color:var(--text-primary)}
+.dpt{border-radius:12px;padding:10px 14px;margin-bottom:10px;border:1px solid var(--border)}.dpt.dp-do{background:var(--critical-soft)}.dpt.dp-cam{background:var(--serious-soft)}.dpt.dp-xanh{background:var(--good-soft)}.dpt.dp-xam{background:var(--surface-2)}
+.dpg{display:grid;grid-template-columns:1.1fr 1.2fr 1.5fr 1fr;gap:6px 14px;font-size:12.5px;align-items:center}.dpm{font-weight:700;font-size:13.5px}.dps{font-weight:700;text-align:right}.dpw{grid-column:1/-1;color:var(--text-secondary)}.dpj{color:var(--text-primary)}.dpx{color:var(--critical);font-weight:600}
+.dpbad{display:inline-block;color:#fff;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px}
+@media (max-width:800px){.dpg{grid-template-columns:1fr 1fr}.dps{text-align:left}}
 .stleg{display:flex;flex-wrap:wrap;gap:6px}.stleg button{font:inherit;font-size:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);border-radius:99px;padding:4px 10px;cursor:pointer}.stleg button b{color:var(--text-primary)}.stleg button.on,.stleg button:hover{border-color:var(--accent)}
 .muted2{color:var(--text-secondary);font-size:11.5px}
 .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:14px}
@@ -314,7 +323,7 @@ function mocOf(t){
   var m3=x.length?Math.min.apply(null,x):null;
   return [c, a, a, m3, m3, t._st==='htp'?cp:t._st==='ht0'?d:null];
 }
-function prepV(){ V.the.forEach(function(t){ t._st=trangThai(t); t._m=mocOf(t); t._nb=t.ch?t.nb:(t.du===2?2:t.du===1?1:0); }); }
+function prepV(){ V.the.forEach(function(t){ t._st=trangThai(t); t._m=mocOf(t); t._nb=t.ch?t.nb:(t.du===2?2:t.du===1?1:0); if(isOpen(t)){ t._ml=maLoi(t); t._han=hanOf(t); t._tt=ttDP(t); } }); }
 function dur(a,b){ if(!a||!b||b<a) return null; var h=(b-a)/HR; return h>V.maxNgay*24?null:h; }
 function thongKe(a,i,j){ var h=a.map(function(t){return dur(t._m[i],t._m[j]);}).filter(function(x){return x!==null;}); return {tb:avgA(h),tv:medA(h),n:h.length}; }
 // mốc vào trạng thái hiện tại (để tính "đã chờ bao lâu ở bước này")
@@ -326,6 +335,74 @@ function doneAt(t){ return t._m[3]; }
 function hOf(t){ return dur(t.c,t._m[3]); }
 function isOpen(t){ return !daXL(t)&&t.du!==3; }
 var NB=['Chưa có phiếu xin chi','Nội bộ (Phúc, Tuấn Anh)','Thợ ngoài'], NBn=['','Nội bộ','Thợ ngoài'], NBL=['Chưa xác định','Nội bộ (Phúc, Tuấn Anh)','Thợ ngoài'];
+
+// ===== ĐIỀU PHỐI: danh mục lỗi 3A (file "Tổng hợp CSVC", bản 25/11/2026) + nguyên tắc Mục 5 =====
+// mã|tên lỗi|biết ngay(1)/cần khảo sát(0)|người sửa đề xuất (N=NV CSVC, D=Đối tác, S=SM tự làm)|TG bình quân (ngày)|NS bình quân (nghìn đ)|mức trần (nghìn đ)
+var L3A=(function(){ var o={}; ('DH-03|Chảy nước dàn lạnh|1|N|5.5|910|2270;DH-04|Không mát / mát yếu|0|D|3.9|1218|2810;DH-05|Không lên nguồn / tự tắt / báo lỗi|0|D|3.4|1075|1900;DH-07|Vệ sinh / bảo dưỡng định kỳ|1|N|1.3||;DH-01|Mất / hỏng remote|1|S|5.3|344|1250;DH-99|Lỗi khác điều hòa|0|N|3.4|200|200;DH-02|Di dời, lắp đặt, rèm ngăn lạnh|1|D|4.8|1075|2690;'+
+'MG-01|Lồng không quay – đứt dây curoa|1|N|3.3|622|1000;MG-02|Kêu to, rung – mòn bạc đạn|1|D|3.7|525|700;MG-09|Máy giặt không lên nguồn / báo lỗi|0|D|2.4|797|1200;MG-04|Máy sấy không lên nguồn / báo lỗi|0|D|2.5|1195|1200;MG-03|Không nóng / sấy yếu|0|D|2.8|871|1300;MG-07|Rò rỉ, chảy nước ra sàn|1|N|4.6|723|1200;MG-08|Kêu to, rung, lệch lồng|0|D|5.9|931|1800;MG-06|Không xả / kẹt nước|1|N|2.5|375|650;MG-05|Không cấp nước|0|D|5.7|477|830;MG-99|Lỗi khác máy giặt / sấy|0|N|5.5||;'+
+'BNL-01|Vệ sinh, thay thanh magie|1|N|1.4|659|1320;BNL-03|Rò rỉ nước, thủng bình|1|N|4|356|650;BNL-05|Không có nước nóng / nóng yếu|0|N|4.1|445|980;BNL-02|Rò điện, chập, nhảy CB, cháy dây|1|N|2.9|470|1150;BNL-04|Lắp mới / bổ sung bình, máy tăng áp|0|D|3|2175|5800;'+
+'NU-07|Vỡ / rò rỉ đường ống|0|N|4.1|309|780;NU-02|Bơm hỏng – nước yếu / mất nước|0|D|2.3|1109|2350;NU-06|Van, vòi hỏng / rỉ nước|1|N|5.7|373|480;NU-04|Tắc cống, thoát sàn, mùi hôi cống|1|D|3|655|2160;NU-01|Hỏng phao|1|N|2.4|468|750;NU-03|Mất nước / nước yếu toàn salon|0|N|2.5|1465|2000;NU-05|Lõi lọc bẩn – cần thay|1|N|4|750|1200;NU-99|Lỗi khác hệ thống nước|0|N|5|320|330;'+
+'WC-02|Tắc bồn cầu, lavabo, thoát sàn|1|S|3.8|625|1500;WC-04|Vòi xịt gãy, rỉ nước|1|S|4|175|300;WC-03|Bồn cầu chảy nước liên tục / hỏng phao, nắp|1|N|6|254|520;WC-01|Đầy bể phốt|0|D|0.7|3405|5940;WC-05|Lavabo, gương, phụ kiện WC hỏng|1|N|6.5|209|280;WC-99|Lỗi khác WC|0|N|2.5|1655|3200;'+
+'DI-04|Chập cháy dây điện|0|N|4.5|404|630;DI-02|Ổ cắm, công tắc hỏng / cháy|1|N|3.1|346|920;DI-03|Nhảy CB / CB hỏng, nóng|0|N|2.8|561|1050;DI-05|Mất điện toàn salon / 1 tầng|0|N|11.3|1952|8000;DI-01|Lắp thêm ổ cắm, đi lại đường điện|1|N|4.5|612|1200;'+
+'DE-02|Đèn gương cắt cháy / không sáng|1|N|5.4|613|1150;DE-04|Đèn âm trần cháy|1|N|5.7|472|760;DE-05|Đèn trang trí, nguồn led hỏng|1|N|6.8|584|1290;DE-03|Đèn bảng hiệu, mặt tiền hỏng|0|D|5.1|533|1250;DE-01|Thiếu sáng – lắp bổ sung đèn|1|N|5.4|568|920;'+
+'QU-02|Quạt hút mùi hỏng|1|N|5.4|785|1170;QU-03|Quạt hỏng, gãy cánh|1|S|6.8|80|80;QU-01|Lắp thêm quạt, quạt hút mùi|0|N|5.3|1058|3120;'+
+'GG-04|Rách simili / vải lót / gối|1|N|3.8|490|910;GG-03|Vòi gội, vòi sen, dây cấp gãy / rỉ|1|N|2.9|423|780;GG-07|Máy massage hỏng|0|N|4|436|820;GG-02|Bồn tắc, thoát nước chậm|1|S|4.6|314|520;GG-05|Bồn nứt, ống xả hỏng, rò nước|1|N|2.3|234|390;GG-06|Gãy khung, chân giường|1|N|1.3|275|450;GG-01|Hỏng bo mạch, công tắc|0|N|1|450|450;GG-99|Lỗi khác giường gội|0|N|||;'+
+'TG-07|Không xoay / không ngả, gãy trục, ty nâng|0|N|3.8|422|770;TG-03|Vòi gội, vòi sen, dây cấp gãy / rỉ|1|N|3.7|298|500;TG-04|Rách simili / vải lót / gối|1|N|4.4|587|960;TG-01|Hỏng bo mạch, công tắc|0|N|8.1|793|1200;TG-08|Máy massage lưng hỏng|0|N|2||;TG-05|Bồn nứt, ống xả hỏng, rò nước|1|N|2||;TG-06|Gãy khung, chân giường|1|N|2||;TG-02|Bồn tắc, thoát nước chậm|1|S|3|200|200;'+
+'PT-08|Máy massage lưng hỏng|0|N|4.7|974|1370;PT-03|Vòi gội, vòi sen, dây cấp gãy / rỉ|1|N|4.8|330|650;PT-05|Bồn nứt, ống xả hỏng, rò nước|1|N|2.3|199|510;PT-04|Rách simili / vải lót / gối|1|N|5.3|815|2000;PT-02|Bồn tắc, thoát nước chậm|1|S|3.3|200|260;PT-07|Massage chân / bơm hơi hỏng|0|D|9|1707|3600;PT-01|Hỏng bo mạch, công tắc|0|N|3.9|1232|3070;PT-06|Gãy khung, chân giường|1|N|||;'+
+'GX-03|Vòi gội, vòi sen, dây cấp gãy / rỉ|1|N|4.2|288|500;GX-05|Bồn nứt, ống xả hỏng, rò nước|1|N|7|705|1400;GX-04|Rách simili / vải lót / gối|1|N|7.2|457|1060;GX-02|Bồn tắc, thoát nước chậm|1|S|1.6|633|1500;GX-06|Gãy khung, chân giường|1|N|8.5||;GX-01|Hỏng bo mạch, công tắc|0|N|3|500|500;GX-99|Lỗi khác giường xả|0|N|||;'+
+'GC-02|Gãy mối hàn, chân, tựa ghế|1|N|4.8|200|200;GC-01|Không nâng hạ / tụt ghế (kích thủy lực)|1|N|3|400|400;GC-03|Rách, bẩn, bạc màu da ghế|1|D|3.3|1392|2490;SK-01|Rách / bong da ghế skinner|1|S|5.8|344|580;MB-01|Không ngả điện (bo mạch / motor)|0|D|1.8|580|950;MB-02|Rách da, bung tay ghế, gãy chân|1|N|10|194|200;'+
+'XD-01|Dột mái, máng xối hỏng|0|D|6|1016|1200;XD-03|Cửa kính lệch, xệ, hỏng bản lề / khóa|1|D|4.6|776|1700;XD-09|Tường bong tróc, ố, bẩn – sơn lại|1|N|3.4|950|1950;XD-07|Bảng hiệu, biển, banroll hỏng|1|D|5|913|1070;XD-04|Trần ố, võng, nứt, sập|0|D|6.5|1092|3240;XD-02|Cửa cuốn không lên / xuống, kẹt|0|D|4|1841|5730;XD-05|Tường thấm, ngấm nước|0|D|7.4|666|1500;XD-06|Sàn bong, vỡ gạch, thảm hỏng|1|D|4.8|1211|4640;XD-10|Gương vỡ, bong keo, mờ|1|N|||;XD-08|Rèm, vách ngăn|1|N|4.5|672|2100;'+
+'PC-01|Thiếu / hỏng đèn exit, đèn sự cố|1|N|1.2|774|1500;PC-02|Bình PCCC hết hạn – nạp / đổi|1|N|2.4|944|3210;PC-04|Khắc phục theo yêu cầu kiểm tra PCCC|0|D|1.5|500|500;PC-03|Thiếu bình PCCC – mua bổ sung|1|N|0|1944|1950;'+
+'IT-02|Loa, âm ly mất tiếng / rè|0|D|3.7|615|1140;IT-03|Đầu ghi không lưu, ổ cứng lỗi|0|D|4.6|1262|3190;IT-05|Mất mạng / wifi yếu|0|D|4|799|1620;IT-01|Laptop, máy in bill, tablet hỏng|0|D|3.4|625|1450;IT-06|Mất toàn bộ camera|0|D|5.1|421|680;IT-07|Mất 1 – vài mắt camera|0|D|5.6|247|400;IT-04|Lắp thêm / di dời camera|1|D|5.2|525|1330;'+
+'DV-01|Máy hút mụn không hút / hút yếu|0|N|6.1|267|460;DV-02|Thiết bị dịch vụ khác hỏng|0|D|2.4|310|310;LT-01|Máy lọc nước bẩn – thay lõi lọc|1|N|5.4|658|800;LT-04|Quầy, tủ, kệ, sofa, bàn chờ hỏng|1|N|3.8|741|1600;LT-02|Máy lọc nước hỏng|0|D|6.4|1008|2590;LT-03|Mua bổ sung đồ dùng|1|S|3|469|1400;'+
+'KH-01|Chuột, côn trùng, mùi hôi|0|N|3.4|247|400;KH-02|Thang máy hỏng|0|D|||;KH-03|Lỗi khác chưa xác định|0|N|6.4|1180|1180;NF-01|Vận chuyển / điều chuyển tài sản|1|N|4.2|461|940;NF-02|Layout, lắp mới, dự án|0|D|3.6|2432|6980;NF-03|Dịch vụ khác|1|N|0|1400|1800').split(';').forEach(function(r){
+  var p=r.split('|'); o[p[0]]={ma:p[0],ten:p[1],biet:p[2]==='1',ng:p[3],tg:p[4]===''?null:+p[4],ns:p[5]===''?null:+p[5]*1000,tran:p[6]===''?null:+p[6]*1000}; }); return o; })();
+var NGS={N:'NV CSVC',D:'Đối tác',S:'SM tự làm'};
+// xếp thẻ vào mã lỗi 3A theo nhóm / thiết bị SM chọn + từ khóa trong mô tả (gợi ý tự động)
+function maLoi(t){
+  var n=(t.n||'').toLowerCase(), b=(t.tb||'').toLowerCase(), m=(t.mt||'').toLowerCase(), has=function(re){return re.test(m);};
+  if(/điều hòa/.test(n)) return has(/remote|điều khiển/)?'DH-01':has(/di dời|lắp thêm|lắp mới|rèm/)?'DH-02':has(/vệ sinh|bảo dưỡng/)?'DH-07':has(/chảy nước|nhỏ giọt|rỉ nước|rò nước|chảy/)?'DH-03':has(/không mát|mát yếu|không lạnh|lạnh yếu|nóng/)?'DH-04':has(/không lên|tự tắt|báo lỗi|nháy|nguồn|không chạy/)?'DH-05':'DH-99';
+  if(/máy giặt|máy sấy/.test(n)){ if(/sấy/.test(b)) return has(/curoa|không quay|không xoay/)?'MG-01':has(/kêu|rung/)?'MG-02':has(/không nóng|sấy yếu|không khô|nhiệt/)?'MG-03':has(/nguồn|không lên|lỗi|dừng/)?'MG-04':'MG-99';
+    return has(/rò|rỉ|chảy nước/)?'MG-07':has(/kêu|rung|lệch/)?'MG-08':has(/không xả|kẹt nước|đầy nước/)?'MG-06':has(/cấp nước|không vào nước/)?'MG-05':has(/nguồn|lỗi|không quay|không lên/)?'MG-09':'MG-99'; }
+  if(/hệ thống nước/.test(n)){ if(/bình nóng/.test(b)) return has(/điện|chập|giật|cb|cháy/)?'BNL-02':has(/rò|rỉ|thủng/)?'BNL-03':has(/lắp|bổ sung|thêm/)?'BNL-04':has(/vệ sinh|magie|cặn/)?'BNL-01':'BNL-05';
+    if(/đường ống/.test(b)) return 'NU-07'; if(/van|vòi/.test(b)) return 'NU-06'; if(/bơm/.test(b)) return 'NU-02'; if(/phao/.test(b)) return 'NU-01'; if(/mất nước|nước yếu/.test(b)) return 'NU-03';
+    return has(/tắc|cống|thoát/)?'NU-04':has(/lọc/)?'NU-05':'NU-99'; }
+  if(/^wc/.test(n)){ if(/vòi xịt/.test(b)) return 'WC-04'; if(/tắc/.test(b)) return 'WC-02'; if(/rửa|gương/.test(b)) return 'WC-05';
+    return has(/phốt|hầm/)?'WC-01':has(/chảy|phao|nắp|két/)?'WC-03':has(/tắc|nghẹt/)?'WC-02':/bồn wc/.test(b)?'WC-02':'WC-99'; }
+  if(/hệ thống điện/.test(n)){ if(/ổ cắm|công tắc/.test(b)) return has(/lắp thêm|bổ sung|thêm/)?'DI-01':'DI-02'; if(/mất điện/.test(b)) return 'DI-05'; if(/cb/.test(b)) return 'DI-03'; return 'DI-04'; }
+  if(/đèn|gương cắt/.test(n)){ if(/thiếu sáng|lắp thêm|bổ sung/.test(m)) return 'DE-01'; if(/led 1,2|gương/.test(b)||/gương/.test(n)) return 'DE-02'; if(/âm trần/.test(b)) return 'DE-04'; if(/bảng hiệu|mặt tiền/.test(b)) return 'DE-03'; return 'DE-05'; }
+  if(/quạt/.test(n)) return has(/lắp thêm|bổ sung/)?'QU-01':/hút/.test(b)?'QU-02':'QU-03';
+  var gi=function(p,dflt){ if(/vòi|dây cấp|gác vòi/.test(b)) return p+'-03'; if(/simili|vải/.test(b)) return p+'-04'; if(/bồn/.test(b)) return has(/tắc|thoát/)?p+'-02':p+'-05';
+    if(has(/khung|chân giường|gãy chân/)) return p+'-06'; if(has(/bo mạch|công tắc|mất điện|không lên nguồn/)) return p+'-01'; return dflt; };
+  if(/giường gội/.test(n)) return /massage/.test(b)?'GG-07':gi('GG','GG-99');
+  if(/thương gia/.test(n)) return /xoay|ngả/.test(b)?'TG-07':/massage/.test(b)?'TG-08':gi('TG','TG-07');
+  if(/phi thuyền/.test(n)) return /massage lưng/.test(b)?'PT-08':/massage chân/.test(b)?'PT-07':gi('PT','PT-08');
+  if(/giường xả/.test(n)) return gi('GX','GX-99');
+  if(/ghế cắt/.test(n)) return /kích/.test(b)?'GC-01':/thẩm mỹ/.test(b)?'GC-03':'GC-02';
+  if(/skiner|skinner/.test(n)) return 'SK-01';
+  if(/maybach/.test(n)) return /ngả/.test(b)?'MB-01':'MB-02';
+  if(/trần|tường|sàn|cửa/.test(n)){ if(has(/bảng hiệu|biển|banroll|standee/)) return 'XD-07'; if(has(/rèm|vách/)) return 'XD-08';
+    if(/tường/.test(b)) return has(/thấm|ngấm|ẩm|mốc/)?'XD-05':'XD-09'; if(/trần/.test(b)) return has(/dột|mái|máng/)?'XD-01':'XD-04';
+    if(/cửa kính/.test(b)) return 'XD-03'; if(/cửa cuốn/.test(b)) return 'XD-02'; if(/sàn/.test(b)) return 'XD-06'; return has(/dột|mái/)?'XD-01':'XD-09'; }
+  if(/pccc/.test(n)) return /exit|thoát/.test(b)?'PC-01':/bình/.test(b)?(has(/thiếu|bổ sung|mua/)?'PC-03':'PC-02'):'PC-04';
+  if(/cam|mạng|loa/.test(n)){ if(/loa/.test(b)) return 'IT-02'; if(/mạng/.test(b)) return 'IT-05'; return has(/đầu ghi|ổ cứng|lưu/)?'IT-03':has(/lắp thêm|di dời|dời/)?'IT-04':has(/toàn bộ|tất cả|mất hết/)?'IT-06':'IT-07'; }
+  if(/lễ tân/.test(n)){ if(/laptop|inbill|in bill/.test(b)) return 'IT-01'; if(/lọc nước/.test(b)) return has(/lõi|bẩn|mùi|cặn/)?'LT-01':'LT-02'; if(/quầy|tủ|kệ|sofa|bàn/.test(b)) return 'LT-04'; return 'LT-03'; }
+  if(/hút mụn|súng/.test(n)) return /hút mụn/.test(b)?'DV-01':'DV-02';
+  if(/thang máy/.test(n)) return 'KH-02'; if(/vận chuyển/.test(n)) return 'NF-01'; if(/layout/.test(n)) return 'NF-02';
+  return has(/chuột|côn trùng|mùi hôi|gián/)?'KH-01':'KH-03';
+}
+// hạn xử lý (Mục 5): 🔴 trong ngày (lên sau 17h thì 12h hôm sau) · 🟠 12h hôm sau · 🟢 / chưa phân mức: TG bình quân mã lỗi 3A + 20% (tối thiểu 1 ngày; chưa có TG → 7 ngày)
+function vnNgay0(ms){ var d=new Date(ms+7*HR); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-7*HR; }
+function hanOf(t){ var c=t.c, mau=mauOf(t), d0=vnNgay0(c), gio=(c-d0)/HR;
+  if(mau==='do') return gio<17?d0+24*HR-60e3:d0+36*HR;
+  if(mau==='cam') return d0+36*HR;
+  var e=L3A[t._ml], tg=e&&e.tg!==null&&e.tg!==undefined?Math.max(1,e.tg*1.2):7; return c+tg*24*HR; }
+// tình trạng điều phối: cd chờ duyệt · th trong hạn · sap sắp quá hạn (còn ≤ 25% thời hạn) · qh quá hạn
+function ttDP(t){ if(t._st==='cd') return 'cd'; var tong=t._han-t.c, con=t._han-NOW; return con<0?'qh':con<=tong*0.25?'sap':'th'; }
+var DPT=[['cd','Chờ duyệt'],['th','Trong hạn'],['sap','Sắp quá hạn'],['qh','Quá hạn']], DPC={cd:'var(--warning)',th:'var(--good)',sap:'var(--serious)',qh:'var(--critical)'};
+var DPM={do:0,cam:1,xanh:2,xam:3}, DPO={qh:0,sap:1,cd:2,th:3};
+var DP={ngay:'',mau:'',tt:'',ng:'',ghep:'',q:''}, DPN=60;
+function conLai(ms){ var a=Math.abs(ms), h=a/HR; var s=h<24?nf.format(r1(h))+' giờ':nf.format(r1(h/24))+' ngày'; return ms<0?'trễ '+s:'còn '+s; }
 
 function locThe(){ return V.the.filter(function(t){ return (!F.mien||mienOf(t.g)===F.mien)&&(!F.gd||t.g===F.gd)&&(!F.salon||t.s===F.salon)&&(!F.nv||t.nv===F.nv)&&(F.nb===''||t._nb===+F.nb)
   &&(!F.tang||t.tg===F.tang)&&(!F.kv||t.kv===F.kv)&&(!F.nhom||t.n===F.nhom)&&(!F.tb||t.tb===F.tb); }); }
@@ -478,26 +555,19 @@ function renderTQ(){
         '<div class="ft gdc"><div class="tgr"><b>'+(gdT.n?gio(gdT.tb):'–')+'</b>'+(gdT.n&&gdT.tb>=24?' <small>'+ngay(gdT.tb)+'</small>':'')+'<span>gián đoạn TB / thẻ (lên thẻ → xử lý xong)</span></div><div class="tgn">'+nf.format(gdT.n)+' thẻ'+(gdT.mo?', gồm '+nf.format(gdT.mo)+' thẻ đang mở':'')+'</div></div></div>'; })()+'</div></div>';
   s+='<div class="card" id="lsBox"><div class="chips" id="lsChips"></div><div class="tools" style="align-items:center"><input id="lsQ" placeholder="Tìm mã thẻ, salon, thiết bị, mô tả…"><button class="btn2 pri" id="lsX">⬇ Xuất Excel</button></div><div class="note" id="lsN"></div><div id="lsList"></div></div>';
 
-  // ---- 2. điều phối ----
+  // ---- 2. điều phối (nguyên tắc Mục 5 + danh mục lỗi 3A) ----
   var mo=base.filter(isOpen);
-  var nvs=uniq(base.map(function(t){return t.nv;}));
-  s+=sec(2,'Điều phối – việc đang mở','Tình trạng hiện tại (không theo kỳ, có theo các bộ lọc khác). Thẻ đang mở = chưa xử lý xong (đang chờ duyệt hoặc đang xử lý). Màu theo mức độ ảnh hưởng: Đỏ = mức 3, Cam = mức 2, Xanh = mức 1. Bấm vào ô số để lọc danh sách.');
-  var TT5=[['moi','Mới ≤ '+V.quaHan+' ngày'],['qh','Quá hạn'],['cd','Chờ CSVC duyệt'],['ton','Tồn > '+V.tonCu+' ngày']];
-  function dem(a,k){ return a.filter(LOC[k]).length; }
-  function nut(a,cl){ return TT5.map(function(x){ return '<button data-cl="'+cl+'" data-ds="'+x[0]+'" class="'+(CL===cl&&DS===x[0]?'on':'')+'"><span>'+x[1]+'</span><b>'+nf.format(dem(a,x[0]))+'</b></button>'; }).join(''); }
-  s+='<div class="mx"><div class="all"><h3>Tất cả màu <b>'+nf.format(mo.length)+'</b></h3><div class="row">'+nut(mo,'')+'</div></div>'+
-    MAU.map(function(m){ var a=mo.filter(function(t){return mauOf(t)===m[0];}); return '<div class="cl c-'+m[0]+'"><h3><span><span class="dot" style="background:'+m[2]+'"></span>'+m[1]+'</span><b>'+nf.format(a.length)+'</b></h3><div class="row">'+nut(a,m[0])+'</div></div>'; }).join('')+'</div>';
-  s+='<div class="nvs">'+nvs.map(function(n){ var a=mo.filter(function(t){return t.nv===n;}); var o=a.slice().filter(function(t){return tuoi(t)<=V.tonCu;}).sort(function(x,y){return x.c-y.c;})[0];
-    return '<div class="card nv"><h3>'+esc(n)+'</h3><div class="nvk">'+
-      '<button data-nv="'+esc(n)+'" data-ds="moi"><b>'+a.filter(LOC.moi).length+'</b>Mới ≤ '+V.quaHan+' ngày</button>'+
-      '<button data-nv="'+esc(n)+'" data-ds="qh" class="crit"><b>'+a.filter(isQH).length+'</b>Quá hạn</button>'+
-      '<button data-nv="'+esc(n)+'" data-ds="cd"><b>'+a.filter(LOC.cd).length+'</b>Chờ CSVC duyệt</button>'+
-      '<button data-nv="'+esc(n)+'" data-ds="ton" class="ser"><b>'+a.filter(LOC.ton).length+'</b>Tồn > '+V.tonCu+' ngày</button></div>'+
-      (o?'<div class="note">Lâu nhất (≤ '+V.tonCu+' ngày): <a href="'+linkThe(o)+'" target="_blank" rel="noopener">'+esc(o.m)+'</a> · '+esc(o.s)+' · '+esc(o.n)+' · '+tuoi(o)+' ngày</div>':'')+'</div>'; }).join('')+'</div>';
-  var DSL={moi:'Mới ≤ '+V.quaHan+' ngày',qh:'Quá hạn ('+(V.quaHan+1)+'–'+V.tonCu+' ngày)',cd:'Chờ CSVC duyệt',ton:'Tồn > '+V.tonCu+' ngày'};
-  if(!DSL[DS]) DS='qh';
-  s+='<div class="card"><div class="chips" id="dsChips">'+Object.keys(DSL).map(function(k){return '<button data-ds="'+k+'" class="'+(DS===k?'on':'')+'">'+DSL[k]+'</button>';}).join('')+'</div>'+
-     '<div class="tools"><input id="q" placeholder="Tìm salon, thiết bị, mô tả…"></div><div class="note" id="dsNote"></div><div id="dsList"></div></div>';
+  var bySalon={}, doG={}; mo.forEach(function(t){ (bySalon[t.s]=bySalon[t.s]||[]).push(t); if(mauOf(t)==='do'&&t._st!=='cd') (doG[t.g]=doG[t.g]||[]).push(t); });
+  mo.forEach(function(t){ var cs=(bySalon[t.s]||[]).filter(function(x){return x!==t;}); t._gs=cs;
+    t._gd=mauOf(t)!=='do'&&!cs.some(function(x){return mauOf(x)==='do';})?(doG[t.g]||[]).filter(function(x){return x.s!==t.s;}):[]; });
+  s+=sec(2,'Điều phối – việc đang mở','Thẻ chưa xử lý xong tại thời điểm này (không theo kỳ, có theo bộ lọc phía trên). Xếp theo nguyên tắc Mục 5: 🔴 → 🟠 → 🟢, trong cùng màu thì quá hạn → sắp quá hạn → chờ duyệt → trong hạn. Hạn: 🔴 trong ngày (lên sau 17h thì 12h hôm sau) · 🟠 12h hôm sau · 🟢 theo thời gian bình quân của lỗi ở 3A + 20%. Mã lỗi, người sửa, ngân sách là gợi ý tự động theo danh mục 3A.');
+  function dpBox(lab,cls,a,mau){ return '<div class="dpb dp-'+cls+'"><h3><span>'+lab+'</span><b>'+nf.format(a.length)+'</b></h3><div class="dpr">'+DPT.map(function(x){ var n=a.filter(function(t){return t._tt===x[0];}).length;
+      return '<button data-mau="'+mau+'" data-tt="'+x[0]+'" class="'+(DP.mau===mau&&DP.tt===x[0]?'on':'')+'"><span><i style="background:'+DPC[x[0]]+'"></i>'+x[1]+'</span><b>'+nf.format(n)+'</b></button>'; }).join('')+'</div></div>'; }
+  s+='<div class="dpbs">'+dpBox('Tất cả màu','all',mo,'')+MAU.map(function(m){ var a=mo.filter(function(t){return mauOf(t)===m[0];}); return m[0]==='xam'&&!a.length?'':dpBox('<span class="dot" style="background:'+m[2]+'"></span>'+m[1],m[0],a,m[0]); }).join('')+'</div>';
+  function dsel(k,lab,opts){ return '<label>'+lab+'<select data-dp="'+k+'"><option value="">Tất cả</option>'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(DP[k]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></label>'; }
+  s+='<div class="card"><div class="dpf">'+dsel('ngay','Ngày lên thẻ',[['7','≤ 7 ngày'],['30','8 – 30 ngày'],['90','> 30 ngày']])+dsel('mau','Màu',MAU.map(function(m){return [m[0],m[1]];}))+
+    dsel('tt','Tình trạng',DPT)+dsel('ng','Người sửa đề xuất',[['N','NV CSVC'],['D','Đối tác'],['S','SM tự làm']])+dsel('ghep','Gợi ý ghép',[['1','Có thể ghép chuyến']])+
+    '<label>Tìm<input id="dpQ" value="'+esc(DP.q)+'" placeholder="Mã thẻ, salon, thiết bị, mô tả…"></label></div><div class="note" id="dpN"></div><div id="dpList"></div></div>';
 
   // ---- 3. phân tích ----
   var ok=chi.filter(function(p){return p.st==='Approved'&&K.in(p.c);});
@@ -567,19 +637,33 @@ function renderTQ(){
   document.getElementById('lsX').onclick=function(){ csvTai('the-csvc-theo-buoc.csv',LCOL,lsRows().map(lsVal)); };
   veLS();
 
-  function veDS(){
-    var q=(document.getElementById('q').value||'').toLowerCase();
-    var a=mo.filter(LOC[DS]).filter(function(t){ return (!CL||mauOf(t)===CL)&&(!q||[t.m,t.s,t.g,t.nv,t.n,t.tb,t.mt].join(' ').toLowerCase().indexOf(q)>=0); }).sort(function(x,y){return x.c-y.c;});
-    document.getElementById('dsNote').innerHTML=nf.format(a.length)+' thẻ · lâu nhất lên đầu · bấm mã phiếu để mở thẻ trên Lark'+(F.nv?' · NV: '+esc(F.nv):'')+(CL?' · Màu: '+tenMau(CL)+' <button class="lnk" id="clX">✕ bỏ lọc màu</button>':'');
-    var x=document.getElementById('clX'); if(x)x.onclick=function(){ CL=''; renderTQ(); };
-    document.getElementById('dsList').innerHTML=table([['Mã phiếu','Màu','Ngày lên','Tuổi (ngày)','Salon','GĐKV','NV CSVC','Nhóm thiết bị','Thiết bị','Mô tả','Trạng thái']].concat(a.map(function(t){
-      return [t.m,tenMau(mauOf(t)),dstr(t.c),tuoi(t),t.s,t.g,t.nv,t.n,t.tb,t.mt,TTN[t._st]]; })),{max:560,link:function(i){return linkThe(a[i]);},rowCls:function(i){return 'r-'+mauOf(a[i]);}});
-  }
-  box.querySelectorAll('.mx button').forEach(function(b){ b.onclick=function(){ CL=b.dataset.cl; DS=b.dataset.ds; renderTQ(); var e=document.getElementById('dsList'); if(e)e.scrollIntoView({behavior:'smooth',block:'start'}); }; });
-  document.getElementById('q').oninput=veDS;
-  box.querySelectorAll('#dsChips button').forEach(function(b){ b.onclick=function(){ DS=b.dataset.ds; box.querySelectorAll('#dsChips button').forEach(function(x){x.classList.toggle('on',x===b);}); veDS(); }; });
-  box.querySelectorAll('.nvk button').forEach(function(b){ b.onclick=function(){ F.nv=b.dataset.nv; DS=b.dataset.ds; renderTQ(); var e=document.getElementById('dsList'); if(e)e.scrollIntoView({behavior:'smooth',block:'start'}); }; });
-  veDS();
+  function dpRows(){ var q=DP.q.toLowerCase();
+    return mo.filter(function(t){ var a=tuoi(t);
+      return (!DP.mau||mauOf(t)===DP.mau)&&(!DP.tt||t._tt===DP.tt)&&(!DP.ng||(L3A[t._ml]||{}).ng===DP.ng)&&(!DP.ghep||t._gs.length||t._gd.length)&&
+        (!DP.ngay||(DP.ngay==='7'?a<=7:DP.ngay==='30'?a>7&&a<=30:a>30))&&(!q||[t.m,t.s,t.g,t.nv,t.n,t.tb,t.mt,t._ml].join(' ').toLowerCase().indexOf(q)>=0); })
+      .sort(function(x,y){ return (DPM[mauOf(x)]-DPM[mauOf(y)])||(DPO[x._tt]-DPO[y._tt])||(x._han-y._han); }); }
+  function dpTile(t,i){ var e=L3A[t._ml]||{}, mau=mauOf(t), con=t._han-NOW, tre2=t._tt==='qh'&&NOW-t.c>2*(t._han-t.c);
+    var ghep=t._gs.length?'🔗 Cùng salon còn '+t._gs.length+' thẻ mở: '+t._gs.slice(0,4).map(function(x){return '<a href="'+linkThe(x)+'" target="_blank" rel="noopener">'+esc(x.m)+'</a> ('+esc(x.tb||x.n)+')';}).join(', ')+(t._gs.length>4?'…':'')+' → đi chung 1 chuyến':
+      t._gd.length?'🔗 Cùng vùng '+esc(t.g)+' có thẻ 🔴 '+t._gd.slice(0,2).map(function(x){return '<a href="'+linkThe(x)+'" target="_blank" rel="noopener">'+esc(x.m)+'</a> ('+esc(x.s)+')';}).join(', ')+' → cân nhắc đi kèm':'';
+    return '<div class="dpt dp-'+mau+'"><div class="dpg">'+
+      '<div><a class="dpm" href="'+linkThe(t)+'" target="_blank" rel="noopener">#'+esc(t.m)+'</a></div><div><b>'+esc(t.s)+'</b></div><div>🔧 '+esc(t.n||'–')+' · '+esc(t.tb||'–')+'</div><div class="dps">STT '+(i+1)+'</div>'+
+      '<div>📅 Lên '+dtt(t.c)+' · '+tuoi(t)+' ngày</div><div>👤 '+esc(t.g||'–')+' <span class="muted2">'+esc(mienOf(t.g)||'')+'</span></div><div title="Gợi ý tự động theo danh mục 3A">🏷 '+esc(t._ml)+' '+esc(e.ten||'')+'</div>'+
+      '<div><span class="dpbad" style="background:'+DPC[t._tt]+'">'+(t._st==='cd'?'Chờ duyệt':conLai(con))+'</span></div>'+
+      '<div>⏰ Hạn '+dtt(t._han)+'</div><div>🛠 NV: '+esc(t.nv||'(chưa có)')+'</div><div>👷 '+(NGS[e.ng]||'–')+(e.ng?' · '+(e.biet?'biết ngay':'cần khảo sát'):'')+'</div>'+
+      '<div>💰 '+(e.ns?'NS bq '+nf.format(Math.round(e.ns/1000))+'k · trần '+nf.format(Math.round(e.tran/1000))+'k':'chưa có NS chuẩn')+'</div>'+
+      '<div class="dpw">📝 '+esc(String(t.mt||'').slice(0,220))+'</div>'+
+      (ghep?'<div class="dpw dpj">'+ghep+'</div>':'')+(tre2?'<div class="dpw dpx">⚠ Trễ quá 2 lần thời hạn – báo Quản lý CSVC</div>':'')+
+    '</div></div>'; }
+  function veDP(){ var a=dpRows(), show=a.slice(0,DPN);
+    document.getElementById('dpN').innerHTML=nf.format(a.length)+' thẻ · xếp theo thứ tự ưu tiên · bấm mã thẻ để mở trên Lark'+(a.length>DPN?' · đang hiện '+DPN+' thẻ đầu':'');
+    document.getElementById('dpList').innerHTML=(show.length?show.map(dpTile).join(''):'<div class="empty">Không có thẻ</div>')+(a.length>DPN?'<div style="text-align:center;margin-top:8px"><button class="btn2" id="dpM">Xem thêm 60 thẻ</button></div>':'');
+    var mb=document.getElementById('dpM'); if(mb) mb.onclick=function(){ DPN+=60; veDP(); };
+    box.querySelectorAll('.dpb button').forEach(function(x){ x.classList.toggle('on',x.dataset.mau===DP.mau&&x.dataset.tt===DP.tt); });
+    box.querySelectorAll('select[data-dp]').forEach(function(x){ x.value=DP[x.dataset.dp]; }); }
+  box.querySelectorAll('.dpb button').forEach(function(b){ b.onclick=function(){ var on=DP.mau===b.dataset.mau&&DP.tt===b.dataset.tt; DP.mau=on?'':b.dataset.mau; DP.tt=on?'':b.dataset.tt; DPN=60; veDP(); document.getElementById('dpN').scrollIntoView({behavior:'smooth',block:'start'}); }; });
+  box.querySelectorAll('select[data-dp]').forEach(function(x){ x.onchange=function(){ DP[x.dataset.dp]=x.value; DPN=60; veDP(); }; });
+  document.getElementById('dpQ').oninput=function(e){ DP.q=e.target.value; DPN=60; veDP(); };
+  veDP();
   wireRange(box,F,renderTQ);
   box.querySelectorAll('select[data-f]').forEach(function(e){ e.onchange=function(){ var k=e.dataset.f; F[k]=e.value; if(k==='mien'){F.gd='';F.salon='';} if(k==='gd')F.salon=''; if(k==='nhom')F.tb=''; renderTQ(); }; });
   var c=document.getElementById('fClr'); if(c)c.onclick=function(){ F=Object.assign({},F0); renderTQ(); };
