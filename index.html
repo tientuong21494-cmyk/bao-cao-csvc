@@ -306,9 +306,9 @@ function mienOf(g){ return (V.mien||{})[g]||''; }
 var CU=Date.UTC(2026,10,1)-7*3600e3, P10=10*60e3;
 function laCu(t){ return t.c&&t.c<CU; }
 function coPhieu(t){ return !!(t.cx||t.pd); }
-function daXL(t){ return coPhieu(t)||!!t.d||!!t.xn||!!t.tx||(laCu(t)&&t.du!==3); }
+function daXL(t){ return coPhieu(t)||!!t.d||t.xn>0||!!t.tx||(laCu(t)&&t.du!==3&&t.xn!==-1); }
 function daDuyet(t){ return t.du===1||t.du===2||daXL(t); }
-function trangThai(t){ if(!daDuyet(t)) return t.du===3?'kd':'cd'; if(!daXL(t)) return 'xl'; if(coPhieu(t)) return 'htp'; if(t.d) return 'ht0'; if((t.xn||t.tx)&&!laCu(t)) return 'htx'; return 'htc'; }
+function trangThai(t){ if(!daDuyet(t)) return t.du===3?'kd':'cd'; if(!daXL(t)) return 'xl'; if(coPhieu(t)) return 'htp'; if(t.d) return 'ht0'; if((t.xn>0||t.tx)&&!laCu(t)) return 'htx'; return 'htc'; }
 var TTN={cd:'Chờ CSVC duyệt',kd:'Không duyệt',xl:'Đang xử lý',htp:'Hoàn thành – đã lên phiếu thanh toán',ht0:'Hoàn thành – không mất tiền',htc:'Hoàn thành – thẻ đến T10 (mặc định)',htx:'Hoàn thành – CSVC xác nhận (chat / cột Tình trạng)'};
 var TTC={cd:'var(--warning)',kd:'var(--axis)',xl:'var(--series-1)',htp:'var(--good)',ht0:'var(--good-2)',htc:'var(--series-3)',htx:'var(--series-1)'};
 var TTO=['cd','xl','htp','ht0','htx','htc','kd'];
