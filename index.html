@@ -248,7 +248,7 @@ function delta(cur, prev, lowerIsBetter){
 
 // ---------- TAB 1: TỔNG QUAN & ĐIỀU PHỐI (bộ lọc → phễu 5 bước kèm thời gian → điều phối → phân tích) ----------
 var V, NOW, DAY=864e5, HR=36e5, F0={ky:'30n',tu:'',den:'',mien:'',gd:'',salon:'',nv:'',nb:'',tang:'',kv:'',nhom:'',tb:''}, F=Object.assign({},F0), DS='qh';
-var SEL={k:'xl',mode:'dang',st:''}, LN=200;
+var SEL={k:'nhan',mode:'dang',st:''}, LN=200;
 var CL='', MAU=[['do','Đỏ','var(--critical)'],['cam','Cam','var(--serious)'],['xanh','Xanh','var(--good)'],['xam','Chưa phân mức','var(--axis)']];
 function mauOf(t){ return /3/.test(t.md)?'do':/2/.test(t.md)?'cam':/1/.test(t.md)?'xanh':'xam'; }
 function tenMau(k){ var m=MAU.filter(function(x){return x[0]===k;})[0]; return m?m[1]:''; }
@@ -268,30 +268,37 @@ function gio(h){ return h===null||h===undefined?'–':nf.format(r1(h))+' giờ';
 function ngay(h){ return h===null?'':'≈ '+nf.format(Math.round(h/24*10)/10)+' ngày'; }
 function mienOf(g){ return (V.mien||{})[g]||''; }
 
-// ---- 5 bước quy trình & trạng thái hiện tại của từng thẻ ----
-// Xử lý xong = đã lên phiếu xin chi (còn hiệu lực) hoặc salon đã nghiệm thu hoặc đã thanh toán.
-// Hoàn thành = đã thanh toán, hoặc đã nghiệm thu mà không có phiếu xin chi (không mất tiền).
-function daXL(t){ return !!(t.cx||t.d||t.pd); }
+// ---- 6 bước quy trình & trạng thái hiện tại của từng thẻ ----
+// 1 SM lên thẻ → 2 CSVC duyệt (= lên thẻ + 10 phút, bot duyệt 10 phút/lần) → 3 CSVC nhận thông tin (bot nhắn NV CSVC ngay khi duyệt)
+// → 4 xử lý xong → 5 nghiệm thu → 6 hoàn thành. Lên phiếu thanh toán = mặc định xử lý xong + nghiệm thu + hoàn thành.
+// Salon nghiệm thu mà không có phiếu = hoàn thành không mất tiền. Thẻ lên đến hết tháng 10/2026 = mặc định hoàn thành.
+var CU=Date.UTC(2026,10,1)-7*3600e3, P10=10*60e3;
+function laCu(t){ return t.c&&t.c<CU; }
+function coPhieu(t){ return !!(t.cx||t.pd); }
+function daXL(t){ return coPhieu(t)||!!t.d||(laCu(t)&&t.du!==3); }
 function daDuyet(t){ return t.du===1||t.du===2||daXL(t); }
-function trangThai(t){ if(!daDuyet(t)) return t.du===3?'kd':'cd'; if(!daXL(t)) return 'xl'; if(t.pd) return 'httt'; if(!t.d) return 'cnt'; if(t.cx) return 'ctt'; return 'ht0'; }
-var TTN={cd:'Chờ CSVC duyệt',kd:'Không duyệt',xl:'Đang xử lý',cnt:'Chờ salon nghiệm thu',ctt:'Đã nghiệm thu – chờ thanh toán',httt:'Hoàn thành – đã thanh toán',ht0:'Hoàn thành – không mất tiền'};
-var TTC={cd:'var(--warning)',kd:'var(--axis)',xl:'var(--series-1)',cnt:'var(--series-3)',ctt:'var(--series-2)',httt:'var(--good)',ht0:'var(--good-2)'};
-var TTO=['cd','xl','cnt','ctt','httt','ht0','kd'];
-// mốc từng bước: [0 lên thẻ, 1 CSVC duyệt, 2 xử lý xong, 3 nghiệm thu, 4 hoàn thành]; null = chưa có / không đo được
+function trangThai(t){ if(!daDuyet(t)) return t.du===3?'kd':'cd'; if(!daXL(t)) return 'xl'; if(coPhieu(t)) return 'htp'; if(t.d) return 'ht0'; return 'htc'; }
+var TTN={cd:'Chờ CSVC duyệt',kd:'Không duyệt',xl:'Đang xử lý',htp:'Hoàn thành – đã lên phiếu thanh toán',ht0:'Hoàn thành – không mất tiền',htc:'Hoàn thành – thẻ đến T10 (mặc định)'};
+var TTC={cd:'var(--warning)',kd:'var(--axis)',xl:'var(--series-1)',htp:'var(--good)',ht0:'var(--good-2)',htc:'var(--series-3)'};
+var TTO=['cd','xl','htp','ht0','htc','kd'];
+// mốc từng bước: [0 lên thẻ, 1 CSVC duyệt, 2 nhận thông tin, 3 xử lý xong, 4 nghiệm thu, 5 hoàn thành]; null = chưa có / không đo được
 function mocOf(t){
-  var d=t.b?null:t.d, x=[]; if(t.cx)x.push(t.cx); if(d)x.push(d); var m2=x.length?Math.min.apply(null,x):null;
-  return [t.c||null, t.ad||null, m2, d, t._st==='httt'?(t.tp||null):t._st==='ht0'?d:null];
+  var c=t.c||null, a=null;
+  if(c&&daDuyet(t)) a=(t.ad&&t.ad-c>2*HR)?t.ad:c+P10;   // duyệt muộn (bản ghi thấy thẻ chờ > 2 giờ) thì lấy giờ ghi được
+  var d=t.b?null:t.d, cp=t.cx||(t.pd?(t.tp||null):null), x=[]; if(cp)x.push(cp); if(d)x.push(d);
+  var m3=x.length?Math.min.apply(null,x):null;
+  return [c, a, a, m3, m3, t._st==='htp'?cp:t._st==='ht0'?d:null];
 }
 function prepV(){ V.the.forEach(function(t){ t._st=trangThai(t); t._m=mocOf(t); t._nb=t.ch?t.nb:(t.du===2?2:t.du===1?1:0); }); }
 function dur(a,b){ if(!a||!b||b<a) return null; var h=(b-a)/HR; return h>V.maxNgay*24?null:h; }
 function thongKe(a,i,j){ var h=a.map(function(t){return dur(t._m[i],t._m[j]);}).filter(function(x){return x!==null;}); return {tb:avgA(h),tv:medA(h),n:h.length}; }
 // mốc vào trạng thái hiện tại (để tính "đã chờ bao lâu ở bước này")
-function vaoBuoc(t){ var m=t._m; switch(t._st){ case 'cd':return t.c; case 'xl':return m[1]||t.c; case 'cnt':return m[2]; case 'ctt':return t.d; default:return null; } }
+function vaoBuoc(t){ switch(t._st){ case 'cd':return t.c; case 'xl':return t._m[2]||t.c; default:return null; } }
 function choH(t){ var v=vaoBuoc(t); return v?(NOW-v)/HR:null; }
 // tương thích phần điều phối / phân tích / bảng tổng hợp
 function isXong(t){ return daXL(t); }
-function doneAt(t){ return t._m[2]; }
-function hOf(t){ return dur(t.c,t._m[2]); }
+function doneAt(t){ return t._m[3]; }
+function hOf(t){ return dur(t.c,t._m[3]); }
 function isOpen(t){ return !daXL(t)&&t.du!==3; }
 var NB=['Chưa có phiếu xin chi','Nội bộ (Phúc, Tuấn Anh)','Thợ ngoài'], NBn=['','Nội bộ','Thợ ngoài'], NBL=['Chưa xác định','Nội bộ (Phúc, Tuấn Anh)','Thợ ngoài'];
 
@@ -370,51 +377,54 @@ function renderTQ(){
     sel('tb','Tên thiết bị',uniq(V.the.filter(function(t){return !F.nhom||t.n===F.nhom;}).map(function(t){return t.tb;})))+
     (Object.keys(F0).some(function(k){return k!=='ky'&&F[k];})||F.ky!=='30n'?'<button class="lnk" id="fClr">Bỏ lọc</button>':'')+'</div>';
 
-  // ---- 1. phễu 5 bước + chỉ số thời gian ----
+  // ---- 1. phễu 6 bước + chỉ số thời gian ----
   var L=base.filter(function(t){return K.in(t.c);}), LT=base.filter(function(t){return K.truoc(t.c);});
   var by=function(a,st){return a.filter(function(t){return t._st===st;});};
-  var Du=L.filter(daDuyet), XL=L.filter(daXL), NT=L.filter(function(t){return t.d||t.pd;}), HT=L.filter(function(t){return t._st==='httt'||t._st==='ht0';});
-  var m02=thongKe(L,0,2), m02T=thongKe(LT,0,2), m04=thongKe(L,0,4);
-  var hAll=Du.map(function(t){ var h=dur(t.c,t._m[2]); return h!==null?h:(isOpen(t)?(NOW-t.c)/HR:null); }).filter(function(h){return h!==null;});
+  var Du=L.filter(daDuyet), XL=L.filter(daXL), HT=XL;
+  var m03=thongKe(L,0,3), m03T=thongKe(LT,0,3), m05=thongKe(L,0,5);
+  var hAll=Du.map(function(t){ var h=dur(t.c,t._m[3]); return h!==null?h:(isOpen(t)?(NOW-t.c)/HR:null); }).filter(function(h){return h!==null;});
   var bat=V.mocBat?dstr(V.mocBat):'lần cập nhật tới';
-  var nb1=XL.filter(function(t){return t._nb===1;}), nb2=XL.filter(function(t){return t._nb===2;});
+  var nb=function(a,k){return nf.format(a.filter(function(t){return t._nb===k;}).length);};
   s+=sec(1,'Phễu sửa chữa theo quy trình – thẻ lên '+K.ten,'Tất cả thẻ SM lên trong kỳ, xếp theo trạng thái hiện tại. Mỗi bước có thời gian trung bình theo bộ lọc đang chọn. Bấm vào từng bước để xem danh sách thẻ.');
   s+='<div class="kpis">'+
-    kpi('⏱ Lên thẻ → xử lý xong (TB)', (m02.tb===null?'–':nf.format(r1(m02.tb)))+' <span style="font-size:15px;font-weight:600">giờ</span>', ngay(m02.tb)+' · trung vị '+gio(m02.tv)+' · '+nf.format(m02.n)+' thẻ<br>'+K.tenTruoc+': '+gio(m02T.tb)+' '+delta(m02.tb,m02T.tb,true),'hero')+
-    kpi('Lên thẻ → hoàn thành (TB)', gio(m04.tb), ngay(m04.tb)+' · '+nf.format(m04.n)+' thẻ đo được')+
-    kpi('TG tính cả thẻ chưa xong', gio(avgA(hAll)), 'thẻ đã duyệt; thẻ chưa xong tính đến hiện tại')+
+    kpi('⏱ Lên thẻ → xử lý xong (TB)', (m03.tb===null?'–':nf.format(r1(m03.tb)))+' <span style="font-size:15px;font-weight:600">giờ</span>', ngay(m03.tb)+' · trung vị '+gio(m03.tv)+' · '+nf.format(m03.n)+' thẻ<br>'+K.tenTruoc+': '+gio(m03T.tb)+' '+delta(m03.tb,m03T.tb,true),'hero')+
+    kpi('Lên thẻ → hoàn thành (TB)', gio(m05.tb), ngay(m05.tb)+' · '+nf.format(m05.n)+' thẻ đo được')+
+    kpi('Thời gian tính cả thẻ chưa xong', gio(avgA(hAll)), 'thẻ đã duyệt; thẻ chưa xong tính đến hiện tại')+
     kpi('Tỷ lệ hoàn thành', pcs(HT.length,L.length), nf.format(HT.length)+'/'+nf.format(L.length)+' thẻ lên trong kỳ')+
   '</div>';
   // thanh trạng thái hiện tại
   s+='<div class="card"><h3>Trạng thái hiện tại của '+nf.format(L.length)+' thẻ</h3><div class="stbar">'+TTO.map(function(k){ var n=by(L,k).length; return n?'<i style="flex:'+n+';background:'+TTC[k]+'" title="'+TTN[k]+': '+n+'"></i>':''; }).join('')+'</div>'+
     '<div class="stleg">'+TTO.map(function(k){ var n=by(L,k).length; return '<button data-st="'+k+'" class="'+(SEL.st===k?'on':'')+'"><span class="dot" style="background:'+TTC[k]+'"></span>'+TTN[k]+' <b>'+nf.format(n)+'</b> <span class="muted2">'+pcs(n,L.length)+'</span></button>'; }).join('')+'</div></div>';
-  // 5 bước
+  // 6 bước
   function tgDong(lb,x){ return '<div class="tgr"><b>'+(x.n?gio(x.tb):'–')+'</b><span>'+lb+'</span></div>'+(x.n?'<div class="tgn">trung vị '+gio(x.tv)+' · '+nf.format(x.n)+' thẻ</div>':''); }
   function choDong(a){ var h=a.map(choH).filter(function(x){return x!==null;}); return a.length?'<div class="tgn">đã chờ TB '+gio(avgA(h))+' · lâu nhất '+gio(h.length?Math.max.apply(null,h):null)+'</div>':''; }
+  var sp=by(L,'htp');
   var B=[
     {k:'len',ten:'1. SM lên thẻ',qua:L,dang:by(L,'cd'),dangTen:'Đang chờ CSVC duyệt',them:'Không duyệt: <b>'+nf.format(by(L,'kd').length)+'</b>',
-      tA:'',tB:'<div class="tgn">mốc gốc: ngày SM lên yêu cầu</div>'},
-    {k:'duyet',ten:'2. CSVC duyệt',qua:Du,dang:[],dangTen:'',them:'Nội bộ <b>'+nf.format(Du.filter(function(t){return t._nb===1;}).length)+'</b> · Thợ ngoài <b>'+nf.format(Du.filter(function(t){return t._nb===2;}).length)+'</b>',
-      tA:(function(){ var x=thongKe(L,0,1); return tgDong('Lên thẻ → duyệt',x)+(x.n?'':'<div class="tgn">Base không lưu giờ duyệt – ghi từ '+bat+'</div>'); })(),tB:''},
-    {k:'xl',ten:'3. Xử lý',qua:XL,dang:by(L,'xl'),dangTen:'Đang xử lý',them:'Nội bộ <b>'+nf.format(nb1.length)+'</b> · Thợ ngoài <b>'+nf.format(nb2.length)+'</b>',
-      tA:tgDong('Duyệt → xử lý xong',thongKe(L,1,2)),tB:tgDong('Lên thẻ → xử lý xong',m02)},
-    {k:'nt',ten:'4. Nghiệm thu',qua:NT,dang:by(L,'cnt'),dangTen:'Chờ salon nghiệm thu',them:'',
-      tA:tgDong('Xử lý xong → nghiệm thu',thongKe(L.filter(function(t){return t.cx&&t.d&&t.cx<t.d;}),2,3))+'<div class="tgn">thẻ có phiếu xin chi trước nghiệm thu</div>',tB:tgDong('Lên thẻ → nghiệm thu',thongKe(L,0,3))},
-    {k:'ht',ten:'5. Hoàn thành',qua:HT,dang:by(L,'ctt'),dangTen:'Đã nghiệm thu, chờ thanh toán',them:'Đã thanh toán <b>'+nf.format(by(L,'httt').length)+'</b> · Không mất tiền <b>'+nf.format(by(L,'ht0').length)+'</b>',
-      tA:tgDong('Nghiệm thu → thanh toán',thongKe(L.filter(function(t){return t._st==='httt';}),3,4))+'<div class="tgn">giờ thanh toán ghi từ '+bat+'</div>',tB:tgDong('Lên thẻ → hoàn thành',m04)}
+      tA:'',tB:'<div class="tgn">mốc gốc: giờ SM lên yêu cầu</div>'},
+    {k:'duyet',ten:'2. CSVC duyệt',qua:Du,dang:[],dangTen:'',ghi:'duyệt xong bot nhắn ngay NV CSVC',them:'Nội bộ <b>'+nb(Du,1)+'</b> · Thợ ngoài <b>'+nb(Du,2)+'</b>',
+      tA:tgDong('Lên thẻ → duyệt',thongKe(L,0,1))+'<div class="tgn">giờ duyệt = giờ lên thẻ + 10 phút</div>',tB:''},
+    {k:'nhan',ten:'3. CSVC nhận thông tin',qua:Du,dang:by(L,'xl'),dangTen:'Đang xử lý',them:'Nội bộ <b>'+nb(Du,1)+'</b> · Thợ ngoài <b>'+nb(Du,2)+'</b>',
+      tA:tgDong('Duyệt → nhận thông tin',thongKe(L,1,2)),tB:tgDong('Lên thẻ → nhận thông tin',thongKe(L,0,2))},
+    {k:'xl',ten:'4. Xử lý xong',qua:XL,dang:[],dangTen:'',ghi:'lên phiếu thanh toán = mặc định đã xử lý xong',them:'Nội bộ <b>'+nb(XL,1)+'</b> · Thợ ngoài <b>'+nb(XL,2)+'</b>',
+      tA:tgDong('Nhận thông tin → xử lý xong',thongKe(L,2,3)),tB:tgDong('Lên thẻ → xử lý xong',m03)},
+    {k:'nt',ten:'5. Nghiệm thu',qua:XL,dang:[],dangTen:'',ghi:'lên phiếu thanh toán = mặc định đã nghiệm thu',them:'',
+      tA:tgDong('Xử lý xong → nghiệm thu',thongKe(L,3,4)),tB:tgDong('Lên thẻ → nghiệm thu',thongKe(L,0,4))},
+    {k:'ht',ten:'6. Hoàn thành',qua:HT,dang:[],dangTen:'',ghi:'lên phiếu thanh toán = hoàn thành thẻ',them:'Đã lên phiếu thanh toán <b>'+nf.format(sp.length)+'</b> (đã chi '+nf.format(sp.filter(function(t){return t.pd;}).length)+') · Không mất tiền <b>'+nf.format(by(L,'ht0').length)+'</b> · Thẻ đến T10 <b>'+nf.format(by(L,'htc').length)+'</b>',
+      tA:tgDong('Nghiệm thu → hoàn thành',thongKe(L,4,5)),tB:tgDong('Lên thẻ → hoàn thành',m05)}
   ];
   var mx=Math.max(L.length,1);
-  s+='<div class="card"><h3>Phễu sửa chữa</h3><div class="note">Số trên thanh = số thẻ đã qua bước · % so với bước trước. Bấm vào một dòng để xem danh sách thẻ.</div><div class="fn"><div class="fh"><span>Bước</span><span></span><span>Đang ở bước này</span><span>TG từ bước trước</span><span>TG từ lúc lên thẻ</span></div>'+B.map(function(b,i){
+  s+='<div class="card"><h3>Phễu sửa chữa</h3><div class="note">Số trên thanh = số thẻ đã qua bước · % so với bước trước. Bấm vào một dòng để xem danh sách thẻ.</div><div class="fn"><div class="fh"><span>Bước</span><span></span><span>Đang ở bước này</span><span>Thời gian từ bước trước</span><span>Thời gian từ lúc lên thẻ</span></div>'+B.map(function(b,i){
     var w=Math.max(b.qua.length/mx*100,4);
     return '<div class="fr'+(SEL.k===b.k&&!SEL.st?' on':'')+'" data-k="'+b.k+'"><div class="fl"><b>'+b.ten+'</b>'+(b.them?'<span>'+b.them+'</span>':'')+'</div>'+
-      '<div class="fb"><i style="width:'+w+'%;opacity:'+(1-i*0.12)+'">'+nf.format(b.qua.length)+(i?' · '+pcs(b.qua.length,B[i-1].qua.length):'')+'</i></div>'+
-      '<div class="fd">'+(b.dangTen?'<button class="dang" data-m="dang"><span>'+b.dangTen+'</span><b>'+nf.format(b.dang.length)+'</b></button>'+choDong(b.dang):'<span class="tgn">duyệt xong chuyển ngay sang Xử lý</span>')+'</div>'+
+      '<div class="fb"><i style="width:'+w+'%;opacity:'+(1-i*0.1)+'">'+nf.format(b.qua.length)+(i?' · '+pcs(b.qua.length,B[i-1].qua.length):'')+'</i></div>'+
+      '<div class="fd">'+(b.dangTen?'<button class="dang" data-m="dang"><span>'+b.dangTen+'</span><b>'+nf.format(b.dang.length)+'</b></button>'+choDong(b.dang):'<span class="tgn">'+(b.ghi||'')+'</span>')+'</div>'+
       '<div class="ft">'+(b.tA||'<span class="tgn">–</span>')+'</div><div class="ft">'+(b.tB||'<span class="tgn">–</span>')+'</div></div>'; }).join('')+
-    (function(){ var bc=[thongKe(L,0,1),thongKe(L,1,2),thongKe(L.filter(function(t){return t.cx&&t.d&&t.cx<t.d;}),2,3),thongKe(L.filter(function(t){return t._st==='httt';}),3,4)], cong=bc.reduce(function(a,x){return a+(x.n?x.tb:0);},0), thieu=bc.filter(function(x){return !x.n;}).length;
+    (function(){ var bc=[1,2,3,4,5].map(function(j){return thongKe(L,j-1,j);}), cong=bc.reduce(function(a,x){return a+(x.n?x.tb:0);},0), thieu=bc.filter(function(x){return !x.n;}).length;
       return '<div class="fr ftot"><div class="fl"><b>Tổng thời gian cả phễu</b><span>SM lên thẻ → hoàn thành</span></div>'+
-        '<div class="fb"><span class="tot">'+(m04.n?nf.format(r1(m04.tb))+' giờ <small>'+ngay(m04.tb)+'</small>':'–')+'</span></div>'+
-        '<div class="ft">'+(m04.n?'<div class="tgn">trung vị '+gio(m04.tv)+' · '+nf.format(m04.n)+' thẻ hoàn thành đo được</div>':'<div class="tgn">chưa có thẻ hoàn thành đo được</div>')+'</div>'+
-        '<div class="ft"><div class="tgr"><b>'+(thieu?'–':gio(cong))+'</b><span>'+(thieu?'cộng TB 4 bước: còn '+thieu+' bước chưa đo được':'cộng TB 4 bước')+'</span></div></div>'+
+        '<div class="fb"><span class="tot">'+(m05.n?nf.format(r1(m05.tb))+' giờ <small>'+ngay(m05.tb)+'</small>':'–')+'</span></div>'+
+        '<div class="ft">'+(m05.n?'<div class="tgn">trung vị '+gio(m05.tv)+' · '+nf.format(m05.n)+' thẻ hoàn thành đo được</div>':'<div class="tgn">chưa có thẻ hoàn thành đo được</div>')+'</div>'+
+        '<div class="ft"><div class="tgr"><b>'+(thieu?'–':gio(cong))+'</b><span>'+(thieu?'cộng TB 5 bước: còn '+thieu+' bước chưa đo được':'cộng TB 5 bước')+'</span></div></div>'+
         '<div class="ft"><div class="tgr"><b>'+gio(avgA(hAll))+'</b><span>tính cả thẻ chưa xong (đến hiện tại)</span></div></div></div>'; })()+'</div></div>';
   s+='<div class="card" id="lsBox"><div class="chips" id="lsChips"></div><div class="tools" style="align-items:center"><input id="lsQ" placeholder="Tìm mã thẻ, salon, thiết bị, mô tả…"><button class="btn2 pri" id="lsX">⬇ Xuất Excel</button></div><div class="note" id="lsN"></div><div id="lsList"></div></div>';
 
@@ -459,9 +469,9 @@ function renderTQ(){
   var cpNoNT=V.the.filter(function(t){return t.cx&&!t.d;}).length, nbc=V.chi.filter(function(p){return p.nb===1;}).length;
   s+=sec(4,'Chất lượng dữ liệu','Các điểm làm số liệu ở trên lệch so với thực tế – cần dọn để đặt mục tiêu.');
   s+='<div class="card"><ul class="dq">'+
-    '<li>Bảng "3.1 CSVC sửa chữa" và trường NT1 (trạng thái xử lý CSVC báo) chưa được điền → mốc <b>xử lý xong</b> đang lấy theo ngày lên phiếu xin chi hoặc ngày salon nghiệm thu (lấy mốc sớm hơn).</li>'+
-    '<li>Base không lưu giờ CSVC duyệt và giờ thanh toán → báo cáo tự ghi lại khi thấy thẻ đổi trạng thái, bắt đầu từ <b>'+bat+'</b> (sai số tối đa bằng khoảng giữa 2 lần cập nhật).</li>'+
-    '<li><b>'+nf.format(cpNoNT)+'</b> thẻ đã lên phiếu xin chi nhưng salon chưa nghiệm thu → đang nằm ở bước "Chờ salon nghiệm thu".</li>'+
+    '<li>Bảng "3.1 CSVC sửa chữa" và trường NT1 (trạng thái xử lý CSVC báo) chưa được điền → mốc <b>xử lý xong</b> và <b>nghiệm thu</b> lấy theo ngày lên phiếu thanh toán hoặc ngày salon nghiệm thu (mốc sớm hơn); <b>hoàn thành</b> = ngày lên phiếu thanh toán. Thẻ lên đến hết tháng 10/2026 mặc định hoàn thành.</li>'+
+    '<li>Base không lưu giờ CSVC duyệt → giờ duyệt = giờ lên thẻ + 10 phút (bot duyệt 10 phút/lần); thẻ chờ duyệt quá 2 giờ thì lấy giờ báo cáo ghi được (ghi từ <b>'+bat+'</b>).</li>'+
+    '<li><b>'+nf.format(cpNoNT)+'</b> thẻ đã lên phiếu thanh toán nhưng salon chưa bấm nghiệm thu trên Base → theo quy ước vẫn tính là đã nghiệm thu, hoàn thành.</li>'+
     '<li><b>'+nf.format(V.the.filter(function(t){return isOpen(t)&&tuoi(t)>V.tonCu;}).length)+'</b> thẻ mở quá '+V.tonCu+' ngày (chưa xin chi, chưa nghiệm thu) – cần rà soát đóng hoặc nghiệm thu.</li>'+
     '<li>Tách nội bộ / thợ ngoài: thẻ có phiếu xin chi dựa vào tên Phúc, Tuấn Anh trong diễn giải (<b>'+nf.format(nbc)+'</b>/'+nf.format(V.chi.length)+' phiếu có tên); thẻ chưa có phiếu dựa vào "Trạng thái duyệt". Nên thêm trường "Người xử lý" vào form.</li>'+
     '<li>Mốc nghiệm thu = lần sửa gần nhất của phiếu nghiệm thu; đã loại <b>'+nf.format(V.the.filter(function(t){return t.b;}).length)+'</b> thẻ đóng hàng loạt và ca &gt; '+V.maxNgay+' ngày khỏi thời gian trung bình.</li></ul></div>';
@@ -474,7 +484,7 @@ function renderTQ(){
   barChart(document.getElementById('c2'),cats,[{name:'Lên thẻ',color:col('--series-1'),values:ms.map(function(k){return base.filter(function(t){return ymOf(t.c)===k;}).length;})},{name:'Xử lý xong',color:col('--series-2'),values:ms.map(function(k){return base.filter(function(t){var e=doneAt(t);return e&&ymOf(e)===k;}).length;})}],{label:'Thẻ lên và xử lý xong'});
 
   // ---- danh sách thẻ theo bước / trạng thái ----
-  var LCOL=['Mã phiếu','Trạng thái','Salon','GĐKV','Nhóm thiết bị','Thiết bị','Mô tả','Nội bộ / thợ ngoài','Lên thẻ','Duyệt','Xử lý xong','Nghiệm thu','Hoàn thành','Đã chờ ở bước hiện tại (giờ)','Lên thẻ → xử lý xong (giờ)'];
+  var LCOL=['Mã phiếu','Trạng thái','Salon','GĐKV','Nhóm thiết bị','Thiết bị','Mô tả','Nội bộ / thợ ngoài','Lên thẻ','Duyệt','Nhận thông tin','Xử lý xong','Nghiệm thu','Hoàn thành','Đã chờ ở bước hiện tại (giờ)','Lên thẻ → xử lý xong (giờ)'];
   function lsRows(){
     var b=B.filter(function(x){return x.k===SEL.k;})[0]||B[2], a;
     if(SEL.st) a=by(L,SEL.st); else a=SEL.mode==='dang'&&b.dangTen?b.dang:b.qua;
@@ -482,7 +492,7 @@ function renderTQ(){
     if(q) a=a.filter(function(t){return [t.m,t.s,t.g,t.n,t.tb,t.mt].join(' ').toLowerCase().indexOf(q)>=0;});
     return a.slice().sort(function(x,y){ var hx=choH(x), hy=choH(y); if(hx!==null||hy!==null) return (hy||-1)-(hx||-1); return y.c-x.c; });
   }
-  function lsVal(t){ var m=t._m; return [t.m,TTN[t._st],t.s,t.g,t.n,t.tb,t.mt,NBL[t._nb],dtt(m[0]),dtt(m[1]),dtt(m[2]),dtt(m[3]),dtt(m[4]),r1(choH(t)),r1(dur(m[0],m[2]))]; }
+  function lsVal(t){ var m=t._m; return [t.m,TTN[t._st],t.s,t.g,t.n,t.tb,t.mt,NBL[t._nb],dtt(m[0]),dtt(m[1]),dtt(m[2]),dtt(m[3]),dtt(m[4]),dtt(m[5]),r1(choH(t)),r1(dur(m[0],m[3]))]; }
   function veLS(){
     var b=B.filter(function(x){return x.k===SEL.k;})[0]||B[2];
     document.getElementById('lsChips').innerHTML=(SEL.st?'<button class="on">'+esc(TTN[SEL.st])+'</button>':
@@ -602,10 +612,10 @@ function renderTT(){
 var G0={tu:'',den:'',mien:'',gd:'',salon:'',tang:'',kv:'',nhom:'',tb:'',tinh:'',mau:'',chi:'',nb:'',nv:'',q:''}, G=Object.assign({},G0), BS={k:'c',dir:-1}, BN=200;
 function tinhTrang(t){ return TTN[t._st]; }
 function chiOf(t){ return t.tt?'Đã thanh toán':t.ok?'Đã duyệt chi':t.cho?'Chờ duyệt chi':t.ch?'Bị từ chối':'Chưa xin chi'; }
-var BCOL=[['m','Mã phiếu'],['mau','Màu'],['c','Ngày lên'],['s','Salon'],['mien','Miền'],['g','GĐKV'],['nv','NV CSVC'],['n','Nhóm thiết bị'],['tang','Tầng'],['kv','Khu vực'],['tb','Thiết bị'],['mt','Mô tả'],['tinh','Trạng thái'],['m1','Ngày duyệt'],['m2','Ngày xử lý xong'],['m3','Ngày nghiệm thu'],['m4','Ngày hoàn thành'],['h','Lên thẻ → xử lý xong (giờ)'],['tuoi','Tuổi (ngày)'],['chi','Chi phí'],['nb','Nội bộ / thợ ngoài'],['tien','Số tiền (đ)']];
-function bval(t,k){ switch(k){ case 'mau':return tenMau(mauOf(t)); case 'mien':return mienOf(t.g); case 'tinh':return tinhTrang(t); case 'chi':return chiOf(t); case 'nb':return NBL[t._nb]; case 'tang':return t.tg; case 'm1':return t._m[1]; case 'm2':return t._m[2]; case 'm3':return t._m[3]; case 'm4':return t._m[4];
+var BCOL=[['m','Mã phiếu'],['mau','Màu'],['c','Ngày lên'],['s','Salon'],['mien','Miền'],['g','GĐKV'],['nv','NV CSVC'],['n','Nhóm thiết bị'],['tang','Tầng'],['kv','Khu vực'],['tb','Thiết bị'],['mt','Mô tả'],['tinh','Trạng thái'],['m1','Ngày duyệt'],['m3','Ngày xử lý xong'],['m4','Ngày nghiệm thu'],['m5','Ngày hoàn thành'],['h','Lên thẻ → xử lý xong (giờ)'],['tuoi','Tuổi (ngày)'],['chi','Chi phí'],['nb','Nội bộ / thợ ngoài'],['tien','Số tiền (đ)']];
+function bval(t,k){ switch(k){ case 'mau':return tenMau(mauOf(t)); case 'mien':return mienOf(t.g); case 'tinh':return tinhTrang(t); case 'chi':return chiOf(t); case 'nb':return NBL[t._nb]; case 'tang':return t.tg; case 'm1':return t._m[1]; case 'm2':return t._m[2]; case 'm3':return t._m[3]; case 'm4':return t._m[4]; case 'm5':return t._m[5];
   case 'h':return r1(hOf(t)); case 'tuoi':return isOpen(t)?tuoi(t):null; case 'c':return t.c||null; default:return t[k]; } }
-function bshow(t,k){ var v=bval(t,k); return (k==='c')?dstr(v):(/^m[1-4]$/.test(k))?dtt(v):(v===null?'':v); }
+function bshow(t,k){ var v=bval(t,k); return (k==='c')?dstr(v):(/^m[1-5]$/.test(k))?dtt(v):(v===null?'':v); }
 function btRows(){
   var iso=function(ms){return vnD(ms).toISOString().slice(0,10);}, q=G.q.toLowerCase();
   return V.the.filter(function(t){ return (!G.tu||iso(t.c)>=G.tu)&&(!G.den||iso(t.c)<=G.den)&&(!G.mien||mienOf(t.g)===G.mien)&&(!G.gd||t.g===G.gd)&&(!G.salon||t.s===G.salon)&&(!G.nhom||t.n===G.nhom)&&(!G.nv||t.nv===G.nv)
