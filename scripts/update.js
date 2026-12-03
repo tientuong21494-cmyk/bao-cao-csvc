@@ -86,7 +86,7 @@ async function fetchAll(c, tok) {
     const data = {
       capNhatLuc: now, loi: '', giay: 0,
       ns: reportNganSach(C, now, dm), v2: v2, moc: moc, dinhMuc: dm,
-      link: { theApp: CFG.THE.app, theTable: CFG.THE.table, web: LARK_WEB }
+      link: { theApp: CFG.THE.app, theTable: CFG.THE.table, theView: 'vewlH8yrPD', web: LARK_WEB }
     };
     data.giay = Math.round((Date.now() - now) / 100) / 10;
     fs.writeFileSync(DATA, JSON.stringify(encView(data)));

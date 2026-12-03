@@ -411,7 +411,7 @@ function locChi(base){
   var set=null; if(locThe2()){ set={}; base.forEach(function(t){set[t.m]=1;}); }
   return V.chi.filter(function(p){ return (!F.mien||mienOf(p.g)===F.mien)&&(!F.gd||p.g===F.gd)&&(!set||set[p.the]); });
 }
-function linkThe(t){ var l=D.link||{}; return l.web+l.theApp+'?table='+l.theTable+'&record='+t.i; }
+function linkThe(t){ var l=D.link||{}; return l.web+l.theApp+'?table='+l.theTable+'&view='+(l.theView||'vewlH8yrPD')+'&record='+t.i; }
 function opts(list,cur,all){ return '<option value="">'+all+'</option>'+list.map(function(x){return '<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>';}).join(''); }
 function uniq(a){ return Array.from(new Set(a.filter(Boolean))).sort(function(x,y){return x.localeCompare(y,'vi');}); }
 function sec(n,t,note){ return '<div class="sec"><span class="no">'+n+'</span><div><h2>'+t+'</h2>'+(note?'<div class="note">'+note+'</div>':'')+'</div></div>'; }
