@@ -144,6 +144,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin:4px 0}
 .dp-all{border:2px solid var(--accent)}.dpb.dp-do{background:var(--critical-soft);border-color:var(--critical)}.dpb.dp-do h3{color:var(--critical)}.dpb.dp-cam{background:var(--serious-soft);border-color:var(--serious)}.dpb.dp-cam h3{color:#c2561f}.dpb.dp-xanh{background:var(--good-soft);border-color:var(--good)}.dpb.dp-xanh h3{color:var(--good)}
 .dpr{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dpr button{display:flex;justify-content:space-between;align-items:center;font:inherit;font-size:12px;background:rgba(255,255,255,.6);border:1px solid transparent;border-radius:8px;padding:6px 8px;cursor:pointer;color:var(--text-secondary)}.dpr button b{font-size:15px;color:var(--text-primary)}.dpr button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.dpr button.on,.dpr button:hover{border-color:var(--accent)}
 .dpfl{position:static!important;margin-bottom:12px}
+tr.rtot td{font-weight:700;background:var(--surface-2)}
 .dpf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:8px}.dpf label{display:flex;flex-direction:column;font-size:11px;color:var(--text-secondary);gap:3px}.dpf select,.dpf input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);color:var(--text-primary)}
 .dpt{border-radius:12px;padding:10px 14px;margin-bottom:10px;border:1px solid var(--border)}.dpt.dp-do{background:var(--critical-soft)}.dpt.dp-cam{background:var(--serious-soft)}.dpt.dp-xanh{background:var(--good-soft)}.dpt.dp-xam{background:var(--surface-2)}
 .dpg{display:grid;grid-template-columns:1.1fr 1.2fr 1.5fr 1fr;gap:6px 14px;font-size:12.5px;align-items:center}.dpm{font-weight:700;font-size:13.5px}.dps{font-weight:700;text-align:right}.dpw{grid-column:1/-1;color:var(--text-secondary)}.dpj{color:var(--text-primary)}.dpx{color:var(--critical);font-weight:600}
@@ -586,27 +587,31 @@ function renderTQ(){
     (Object.keys(DP0).some(function(k){return k!=='sx'&&DP[k];})?'<button class="lnk" id="dpClr">Bỏ lọc</button>':'')+'</div>';
   s+='<div class="card"><div class="note" id="dpN"></div><div id="dpList"></div></div>';
 
-  // ---- 3. phân tích ----
+  // ---- 3. phân tích: cùng logic với Tổng quát / phễu (thẻ lên trong kỳ, hoàn thành theo quy ước đã chốt) ----
   var ok=chi.filter(function(p){return p.st==='Approved'&&K.in(p.c);});
-  s+=sec(3,'Phân tích','Xu hướng 12 tháng và chi tiết theo GĐKV, nhóm thiết bị trong kỳ đang xem. Thời gian xử lý = lên thẻ → xử lý xong.');
-  s+='<div class="grid2"><div class="card"><h3>Thời gian xử lý TB theo tháng xử lý xong (giờ)</h3><div class="chart" id="c1"></div></div>'+
-     '<div class="card"><h3>Thẻ lên và thẻ xử lý xong theo tháng</h3><div class="note">Không tính ngày đóng thẻ hàng loạt</div><div class="legend"><span><b style="background:var(--series-1)"></b>Lên thẻ</span><span><b style="background:var(--series-2)"></b>Xử lý xong</span></div><div class="chart" id="c2"></div></div></div>';
+  s+=sec(3,'Phân tích','Cùng cách tính với phần Tổng quát và phễu: thẻ lên trong kỳ đang xem, hoàn thành theo quy ước (phiếu thanh toán, nghiệm thu, cột Tình trạng, CSVC xác nhận qua chat, thẻ đến T10). Gián đoạn = lên thẻ → xử lý xong, thẻ chưa xong tính đến hiện tại.');
+  s+='<div class="grid2"><div class="card"><h3>Thời gian gián đoạn TB theo tháng lên thẻ (giờ)</h3><div class="note">Từ lúc SM lên thẻ đến lúc xử lý xong; thẻ còn mở tính đến hiện tại. Theo bộ lọc phía trên (trừ kỳ).</div><div class="chart" id="c1"></div></div>'+
+     '<div class="card"><h3>Thẻ lên theo tháng: hoàn thành / chưa hoàn thành</h3><div class="note">Thẻ lên trong tháng đó, tình trạng tính đến hiện tại. Theo bộ lọc phía trên (trừ kỳ).</div><div class="legend"><span><b style="background:'+OVC.tong+'"></b>Lên thẻ</span><span><b style="background:'+OVC.ht+'"></b>Hoàn thành</span><span><b style="background:'+OVC.cht+'"></b>Chưa hoàn thành</span></div><div class="chart" id="c2"></div></div></div>';
+  function dongPT(a,tien){ var qh=a.filter(function(t){return isOpen(t)&&t._tt==='qh';}).length, ht=OVG('ht',a).length, g=gdK(a,0,3);
+    return [a.length,OVG('du',a).length,OVG('kd',a).length,ht,pc(ht,a.length),OVG('cht',a).length,OVG('cd',a).length,qh,r1(g.tb),tien]; }
   function bang(key,lab,withMien){
-    var ks=uniq(base.map(function(t){return t[key];})), rows=[[].concat(withMien?['Miền']:[],[lab,'Lên thẻ','Xử lý xong','TG TB (giờ)','Đang mở','Quá hạn','Tồn > '+V.tonCu+' ngày','Chi đã duyệt (đ)'])];
-    ks.forEach(function(k){ var a=base.filter(function(t){return t[key]===k;}), o=a.filter(isOpen), x=a.filter(function(t){return isXong(t)&&K.in(doneAt(t));});
-      var tien=key==='g'?ok.filter(function(p){return p.g===k;}).reduce(function(s,p){return s+p.tien;},0):x.reduce(function(s,t){return s+(t.tien||0);},0);
-      rows.push([].concat(withMien?[mienOf(k)]:[],[k,a.filter(function(t){return K.in(t.c);}).length,x.length,r1(avgA(x.map(hOf).filter(function(h){return h!==null;}))),o.length,o.filter(isQH).length,o.filter(LOC.ton).length,tien])); });
-    var qi=withMien?6:5; return [rows[0]].concat(rows.slice(1).sort(function(a,b){return b[qi]-a[qi];}));
+    var hd=[].concat(withMien?['Miền']:[],[lab,'Lên thẻ','Được duyệt','Không duyệt','Hoàn thành','% hoàn thành','Chưa hoàn thành','Chờ duyệt','Quá hạn (theo Điều phối)','TG gián đoạn TB (giờ)',key==='g'?'Chi đã duyệt trong kỳ (đ)':'Chi phí các thẻ (đ)']);
+    var tienOf=function(k,a){ return key==='g'?ok.filter(function(p){return k===null||p.g===k;}).reduce(function(s,p){return s+p.tien;},0):a.reduce(function(s,t){return s+(t.tien||0);},0); };
+    var rows=uniq(L.map(function(t){return t[key];})).map(function(k){ var a=L.filter(function(t){return t[key]===k;});
+      return [].concat(withMien?[mienOf(k)||'–']:[],[k||'(chưa rõ)'],dongPT(a,tienOf(k,a))); });
+    var qi=(withMien?2:1)+7, ci=(withMien?2:1)+5;
+    rows.sort(function(x,y){ return (y[qi]-x[qi])||(y[ci]-x[ci])||(y[qi-7]-x[qi-7]); });
+    return [hd,[].concat(withMien?['']:[],['Tổng'],dongPT(L,tienOf(null,L)))].concat(rows);
   }
-  var bg=bang('g','GĐKV',true), bn=bang('n','Nhóm thiết bị',false);
-  s+='<div class="card"><h3>Theo GĐKV</h3><div class="note">Sắp theo số thẻ quá hạn. Lên thẻ, xử lý xong, TG và chi phí tính trong kỳ; đang mở / quá hạn / tồn là hiện tại.</div>'+table(bg,{money:[8]})+'</div>';
-  s+='<div class="card"><h3>Theo nhóm thiết bị</h3>'+table(bn,{money:[7],max:420})+'</div>';
+  var bg=bang('g','GĐKV',true), bn=bang('n','Nhóm thiết bị',false), tot=function(i){return i===0?'rtot':'';};
+  s+='<div class="card"><h3>Theo GĐKV – thẻ lên '+K.ten+'</h3><div class="note">Sắp theo số thẻ quá hạn (hạn theo màu mức độ như phần Điều phối), rồi số thẻ chưa hoàn thành. Số liệu khớp với thanh Tổng quát ở trên.</div>'+table(bg,{money:[11],rowCls:tot})+'</div>';
+  s+='<div class="card"><h3>Theo nhóm thiết bị – thẻ lên '+K.ten+'</h3>'+table(bn,{money:[10],rowCls:tot,max:420})+'</div>';
 
   // ---- 4. chất lượng dữ liệu ----
   var cpNoNT=V.the.filter(function(t){return t.cx&&!t.d;}).length, nbc=V.chi.filter(function(p){return p.nb===1;}).length;
   s+=sec(4,'Chất lượng dữ liệu','Các điểm làm số liệu ở trên lệch so với thực tế – cần dọn để đặt mục tiêu.');
   s+='<div class="card"><ul class="dq">'+
-    '<li>Bảng "3.1 CSVC sửa chữa" và trường NT1 (trạng thái xử lý CSVC báo) chưa được điền → mốc <b>xử lý xong</b> và <b>nghiệm thu</b> lấy theo ngày lên phiếu thanh toán hoặc ngày salon nghiệm thu (mốc sớm hơn); <b>hoàn thành</b> = ngày lên phiếu thanh toán. Thẻ lên đến hết tháng 10/2026 mặc định hoàn thành.</li>'+
+    '<li>Bảng "3.1 CSVC sửa chữa" và trường NT1 (trạng thái xử lý CSVC báo) chưa được điền → mốc <b>xử lý xong</b> và <b>nghiệm thu</b> lấy theo ngày lên phiếu thanh toán hoặc ngày salon nghiệm thu (mốc sớm hơn); <b>hoàn thành</b> = ngày lên phiếu thanh toán. Ngoài ra thẻ được tính xử lý xong khi cột <b>Tình trạng</b> trên Base ghi "Đã xử lý xong", hoặc khi NV CSVC xác nhận qua chat (không nằm trong danh sách tồn đã báo). Thẻ lên đến hết tháng 10/2026 mặc định hoàn thành, trừ thẻ CSVC báo còn tồn.</li>'+
     '<li>Base không lưu giờ CSVC duyệt → giờ duyệt = giờ lên thẻ + 10 phút (bot duyệt 10 phút/lần); thẻ chờ duyệt quá 2 giờ thì lấy giờ báo cáo ghi được (ghi từ <b>'+bat+'</b>).</li>'+
     '<li><b>'+nf.format(cpNoNT)+'</b> thẻ đã lên phiếu thanh toán nhưng salon chưa bấm nghiệm thu trên Base → theo quy ước vẫn tính là đã nghiệm thu, hoàn thành.</li>'+
     '<li><b>'+nf.format(V.the.filter(function(t){return isOpen(t)&&tuoi(t)>V.tonCu;}).length)+'</b> thẻ mở quá '+V.tonCu+' ngày (chưa xin chi, chưa nghiệm thu) – cần rà soát đóng hoặc nghiệm thu.</li>'+
@@ -617,8 +622,9 @@ function renderTQ(){
   // ---- vẽ ----
   var ms=[]; for(var i=11;i>=0;i--){ var d=vnD(NOW); var y=d.getUTCFullYear(), m=d.getUTCMonth()+1-i; while(m<1){m+=12;y--;} ms.push(y*100+m); }
   var cats=ms.map(function(k){return 'T'+(k%100);});
-  lineChart(document.getElementById('c1'),cats,ms.map(function(k){ return r1(avgA(base.filter(function(t){var e=doneAt(t);return e&&ymOf(e)===k;}).map(hOf).filter(function(h){return h!==null;}))); }),{name:'TG xử lý TB',unit:' giờ',label:'Thời gian xử lý trung bình theo tháng'});
-  barChart(document.getElementById('c2'),cats,[{name:'Lên thẻ',color:col('--series-1'),values:ms.map(function(k){return base.filter(function(t){return ymOf(t.c)===k;}).length;})},{name:'Xử lý xong',color:col('--series-2'),values:ms.map(function(k){return base.filter(function(t){var e=doneAt(t);return e&&ymOf(e)===k;}).length;})}],{label:'Thẻ lên và xử lý xong'});
+  var thg=ms.map(function(k){ return base.filter(function(t){return ymOf(t.c)===k;}); });
+  lineChart(document.getElementById('c1'),cats,thg.map(function(a){ return r1(gdK(a,0,3).tb); }),{name:'Gián đoạn TB',unit:' giờ',label:'Thời gian gián đoạn trung bình theo tháng lên thẻ'});
+  barChart(document.getElementById('c2'),cats,[{name:'Lên thẻ',color:col('--warning'),values:thg.map(function(a){return a.length;})},{name:'Hoàn thành',color:col('--good'),values:thg.map(function(a){return OVG('ht',a).length;})},{name:'Chưa hoàn thành',color:col('--critical'),values:thg.map(function(a){return OVG('cht',a).length;})}],{label:'Thẻ lên theo tháng: hoàn thành / chưa hoàn thành'});
 
   // ---- danh sách thẻ theo bước / trạng thái ----
   var LCOL=['Mã phiếu','Trạng thái','Salon','GĐKV','Nhóm thiết bị','Thiết bị','Mô tả','Nội bộ / thợ ngoài','Lên thẻ','Duyệt','Nhận thông tin','Xử lý xong','Nghiệm thu','Hoàn thành','Đã chờ ở bước hiện tại (giờ)','Lên thẻ → xử lý xong (giờ)'];
