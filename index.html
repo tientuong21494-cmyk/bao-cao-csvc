@@ -577,7 +577,7 @@ function renderTQ(){
   var dq=moAll.filter(function(t){return (!DP.mien||mienOf(t.g)===DP.mien)&&(!DP.gd||t.g===DP.gd);});
   s+='<div class="filters dpfl">'+dsel('ngay','Ngày lên thẻ',[['7','≤ 7 ngày'],['30','8 – 30 ngày'],['90','> 30 ngày']])+
     dsel('mien','Miền',uniq(Object.keys(V.mien||{}).map(function(g){return V.mien[g];})))+dsel('gd','GĐKV',uniq(moAll.filter(function(t){return !DP.mien||mienOf(t.g)===DP.mien;}).map(function(t){return t.g;})))+
-    dsel('salon','Salon',uniq(dq.map(function(t){return t.s;})))+dsel('nv','NV CSVC',uniq(moAll.map(function(t){return t.nv;})))+dsel('nb','Nội bộ / thợ ngoài',[1,2,0].map(function(k){return [String(k),NBL[k]];}))+
+    dsel('salon','Salon',uniq(dq.map(function(t){return t.s;})))+dsel('nv','NV CSVC',uniq(V.the.map(function(t){return t.nv;})))+dsel('nb','Nội bộ / thợ ngoài',[1,2,0].map(function(k){return [String(k),NBL[k]];}))+
     dsel('tang','Tầng',uniq(moAll.map(function(t){return t.tg;})))+dsel('kv','Khu vực',uniq(moAll.map(function(t){return t.kv;})))+dsel('nhom','Nhóm thiết bị',uniq(moAll.map(function(t){return t.n;})))+
     dsel('tb','Tên thiết bị',uniq(moAll.filter(function(t){return !DP.nhom||t.n===DP.nhom;}).map(function(t){return t.tb;})))+
     dsel('mau','Màu',MAU.map(function(m){return [m[0],m[1]];}))+dsel('tt','Tình trạng',DPT)+dsel('ng','Người sửa đề xuất',[['N','NV CSVC'],['D','Đối tác'],['S','SM tự làm']])+dsel('ghep','Gợi ý ghép',[['1','Có thể ghép chuyến']])+
