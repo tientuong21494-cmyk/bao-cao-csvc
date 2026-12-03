@@ -120,6 +120,15 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin:4px 0}
 .filters{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .filters select{min-width:0;width:100%}
 .stbar{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px;margin:8px 0}.stbar i{display:block;min-width:3px}
+.sb{display:flex;flex-direction:column}.sbh,.sbr{display:grid;grid-template-columns:170px 1fr 170px 190px;gap:12px;align-items:center}
+.sbh{font-size:11px;color:var(--text-secondary);padding-bottom:6px;border-bottom:1px solid var(--border)}.sbh small{font-weight:400}
+.sbr{padding:7px 0;border-top:1px solid var(--grid)}.sbr.sbt{border-top:0;border-bottom:2px solid var(--border);padding:10px 0}
+.sbb{display:flex;height:26px;border-radius:4px;overflow:hidden;gap:1px;background:var(--grid)}.sbt .sbb{height:32px}
+.sbb .seg{min-width:3px;border:0;padding:0 6px;font:inherit;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:clip;cursor:pointer;text-align:left}
+.sbb .seg:hover,.sbb .seg.on{box-shadow:inset 0 0 0 2px var(--text-primary)}
+.sbn{font:inherit;font-size:12px;text-align:left;background:none;border:1px solid transparent;border-radius:4px;padding:3px 6px;cursor:pointer;color:var(--text-secondary)}.sbn b{font-size:14px;color:var(--text-primary)}.sbn span{display:block}.sbn small{font-size:11px}
+.sbn:hover,.sbn.on{border-color:var(--accent)}
+@media (max-width:900px){.sbh{display:none}.sbr{grid-template-columns:1fr 1fr}.sbr .ovn,.sbr .sbb{grid-column:1/-1}}
 .ovleg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:6px 0 10px}.ovleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .ov{display:flex;flex-direction:column;gap:4px}.ovr{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--grid)}.ovr.ovt{border-top:0;border-bottom:2px solid var(--border);padding-bottom:12px;margin-bottom:4px}
 .ovn b{display:block;font-size:13px}.ovn span{display:block;font-size:11px;color:var(--text-secondary)}
@@ -288,9 +297,10 @@ function trangThai(t){ if(!daDuyet(t)) return t.du===3?'kd':'cd'; if(!daXL(t)) r
 var TTN={cd:'Chờ CSVC duyệt',kd:'Không duyệt',xl:'Đang xử lý',htp:'Hoàn thành – đã lên phiếu thanh toán',ht0:'Hoàn thành – không mất tiền',htc:'Hoàn thành – thẻ đến T10 (mặc định)'};
 var TTC={cd:'var(--warning)',kd:'var(--axis)',xl:'var(--series-1)',htp:'var(--good)',ht0:'var(--good-2)',htc:'var(--series-3)'};
 var TTO=['cd','xl','htp','ht0','htc','kd'];
-var OVK=['tong','du','kd','ht','cht'], OVN={tong:'Tổng thẻ',du:'Được duyệt',kd:'Không duyệt',ht:'Hoàn thành',cht:'Chưa hoàn thành'};
-var OVC={tong:'var(--warning)',du:'var(--series-1)',kd:'var(--series-2)',ht:'var(--good)',cht:'var(--critical)'};
-function OVG(k,a){ return k==='tong'?a:k==='du'?a.filter(daDuyet):k==='kd'?a.filter(function(t){return t._st==='kd';}):k==='ht'?a.filter(daXL):a.filter(function(t){return t._st==='xl';}); }
+var OVN={tong:'Tổng thẻ',du:'Được duyệt',kd:'Không duyệt',ht:'Hoàn thành',cht:'Chưa hoàn thành',cd:'Chờ duyệt'};
+var OVT={ht:'TB lên → hoàn thành',cht:'TB đã chờ từ lúc lên thẻ',kd:'Base không lưu giờ từ chối',cd:'TB đã chờ từ lúc lên thẻ'};
+var OVC={ht:'var(--good)',cht:'var(--critical)',kd:'var(--series-2)',cd:'var(--warning)'};
+function OVG(k,a){ return k==='tong'?a:k==='du'?a.filter(daDuyet):k==='kd'?a.filter(function(t){return t._st==='kd';}):k==='ht'?a.filter(daXL):k==='cd'?a.filter(function(t){return t._st==='cd';}):a.filter(function(t){return t._st==='xl';}); }
 // mốc từng bước: [0 lên thẻ, 1 CSVC duyệt, 2 nhận thông tin, 3 xử lý xong, 4 nghiệm thu, 5 hoàn thành]; null = chưa có / không đo được
 function mocOf(t){
   var c=t.c||null, a=null;
@@ -408,17 +418,22 @@ function renderTQ(){
     if(k==='tong') h=a.filter(function(t){return t._st!=='kd';}).map(function(t){ return daXL(t)?hDone(t):(NOW-t.c)/HR; });
     else if(k==='du') h=a.map(function(t){return dur(t._m[0],t._m[1]);});
     else if(k==='ht') h=a.map(hDone);
-    else if(k==='cht') h=a.map(function(t){return (NOW-t.c)/HR;});
+    else if(k==='cht'||k==='cd') h=a.map(function(t){return (NOW-t.c)/HR;});
     else return null;
     return avgA(h.filter(function(x){return x!==null;})); };
   var OVr=[{g:'',ten:'Tổng quát',a:L}].concat(uniq(L.map(function(t){return t.g;})).map(function(g){return {g:g,ten:g||'(chưa có GĐKV)',a:L.filter(function(t){return t.g===g;})};}).sort(function(x,y){return y.a.length-x.a.length;}));
-  s+='<div class="card"><h3>Tổng quát thẻ lên '+K.ten+'</h3><div class="note">Theo bộ lọc đang chọn. Thanh dài theo % so với tổng thẻ của dòng đó. Thời gian = trung bình: Tổng = lên thẻ → hoàn thành (thẻ chưa xong tính đến hiện tại) · Duyệt = lên thẻ → duyệt · Hoàn thành = lên thẻ → hoàn thành · Chưa hoàn thành = đã chờ từ lúc lên thẻ. Bấm vào thanh để xem danh sách thẻ.</div>'+
-    '<div class="ovleg">'+OVK.map(function(k){return '<span><i style="background:'+OVC[k]+'"></i>'+OVN[k]+'</span>';}).join('')+'</div><div class="ov">'+
-    OVr.map(function(r,ri){ var T=r.a.length||1, cd=r.a.filter(function(t){return t._st==='cd';}).length;
-      return '<div class="ovr'+(ri?'':' ovt')+'"><div class="ovn"><b>'+esc(r.ten)+'</b>'+(r.g?'<span>'+esc(mienOf(r.g)||'')+'</span>':'')+(cd?'<span>còn '+nf.format(cd)+' thẻ chờ duyệt</span>':'')+'</div><div class="ovb">'+
-        OVK.map(function(k){ var x=OVG(k,r.a), n=x.length, tg=tgTB(k,x), st='tq|'+k+'|'+r.g;
-          return '<button data-st="'+esc(st)+'" class="'+(SEL.st===st?'on':'')+'"><i style="width:'+Math.max(n/T*62,n?1:0)+'%;background:'+OVC[k]+'"></i><span><b>'+nf.format(n)+'</b>'+(k==='tong'?'':' · '+pcs(n,r.a.length))+(tg!==null&&n?' · ⏱ '+gio(tg)+(tg>=24?' <small>('+ngay(tg)+')</small>':''):'')+'</span></button>'; }).join('')+
-      '</div></div>'; }).join('')+'</div></div>';
+  var SEG=['ht','cht','kd','cd'];
+  function oBtn(st,inner,cls,sty,tt){ return '<button data-st="'+esc(st)+'" class="'+cls+(SEL.st===st?' on':'')+'"'+(sty?' style="'+sty+'"':'')+(tt?' title="'+esc(tt)+'"':'')+'>'+inner+'</button>'; }
+  function tgS(tg){ return tg===null?'':'⏱ '+gio(tg)+(tg>=24?' <small>('+ngay(tg)+')</small>':''); }
+  s+='<div class="card"><h3>Tổng quát thẻ lên '+K.ten+'</h3><div class="note">Mỗi dòng 1 thanh = toàn bộ thẻ của dòng đó (theo bộ lọc đang chọn). Bấm vào từng màu hoặc ô số để xem danh sách thẻ. ⏱ = thời gian trung bình.</div>'+
+    '<div class="ovleg">'+SEG.map(function(k){return '<span><i style="background:'+OVC[k]+'"></i>'+OVN[k]+' <small>('+OVT[k]+')</small></span>';}).join('')+'</div>'+
+    '<div class="sb"><div class="sbh"><span></span><span>Tỷ lệ trạng thái</span><span>Tổng thẻ <small>· lên → hoàn thành</small></span><span>Được duyệt <small>· lên → duyệt</small></span></div>'+
+    OVr.map(function(r,ri){ var T=r.a.length, Du=OVG('du',r.a);
+      return '<div class="sbr'+(ri?'':' sbt')+'"><div class="ovn"><b>'+esc(r.ten)+'</b>'+(r.g?'<span>'+esc(mienOf(r.g)||'')+'</span>':'')+'</div>'+
+        '<div class="sbb">'+(T?SEG.map(function(k){ var x=OVG(k,r.a), n=x.length; if(!n) return ''; var tg=tgTB(k,x);
+          return oBtn('tq|'+k+'|'+r.g,'<b>'+nf.format(n)+'</b> · '+pcs(n,T)+(tg!==null?' · '+gio(tg):''),'seg','flex:'+n+';background:'+OVC[k],OVN[k]+': '+n+' thẻ ('+pcs(n,T)+')'+(tg!==null?' · TB '+gio(tg)+' ('+OVT[k]+')':'')); }).join(''):'<span class="tgn">không có thẻ</span>')+'</div>'+
+        oBtn('tq|tong|'+r.g,'<b>'+nf.format(T)+'</b> <span>'+tgS(tgTB('tong',r.a))+'</span>','sbn')+
+        oBtn('tq|du|'+r.g,'<b>'+nf.format(Du.length)+'</b> '+pcs(Du.length,T)+' <span>'+tgS(tgTB('du',Du))+'</span>','sbn')+'</div>'; }).join('')+'</div></div>';
   // 6 bước
   function tgDong(lb,x){ return '<div class="tgr"><b>'+(x.n?gio(x.tb):'–')+'</b><span>'+lb+'</span></div>'+(x.n?'<div class="tgn">trung vị '+gio(x.tv)+' · '+nf.format(x.n)+' thẻ</div>':''); }
   function choDong(a){ var h=a.map(choH).filter(function(x){return x!==null;}); return a.length?'<div class="tgn">đã chờ TB '+gio(avgA(h))+' · lâu nhất '+gio(h.length?Math.max.apply(null,h):null)+'</div>':''; }
@@ -533,10 +548,10 @@ function renderTQ(){
   }
   function chonBuoc(k,mode,st){ SEL={k:k||SEL.k,mode:mode||'dang',st:st||''}; LN=200;
     box.querySelectorAll('.fr').forEach(function(x){x.classList.toggle('on',!SEL.st&&x.dataset.k===SEL.k);});
-    box.querySelectorAll('.ov button').forEach(function(x){x.classList.toggle('on',x.dataset.st===SEL.st);});
+    box.querySelectorAll('.sb button').forEach(function(x){x.classList.toggle('on',x.dataset.st===SEL.st);});
     veLS(); document.getElementById('lsBox').scrollIntoView({behavior:'smooth',block:'start'}); }
   box.querySelectorAll('.fr[data-k]').forEach(function(x){ x.onclick=function(e){ var m=e.target.closest('[data-m]'); chonBuoc(x.dataset.k,m?m.dataset.m:(B.filter(function(b){return b.k===x.dataset.k;})[0].dangTen?'dang':'qua')); }; });
-  box.querySelectorAll('.ov button').forEach(function(x){ x.onclick=function(){ chonBuoc(null,null,SEL.st===x.dataset.st?'':x.dataset.st); }; });
+  box.querySelectorAll('.sb button').forEach(function(x){ x.onclick=function(){ chonBuoc(null,null,SEL.st===x.dataset.st?'':x.dataset.st); }; });
   document.getElementById('lsQ').oninput=function(){ LN=200; veLS(); };
   document.getElementById('lsX').onclick=function(){ csvTai('the-csvc-theo-buoc.csv',LCOL,lsRows().map(lsVal)); };
   veLS();
