@@ -120,6 +120,13 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin:4px 0}
 .filters{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .filters select{min-width:0;width:100%}
 .stbar{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px;margin:8px 0}.stbar i{display:block;min-width:3px}
+.ovleg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:6px 0 10px}.ovleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ov{display:flex;flex-direction:column;gap:4px}.ovr{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--grid)}.ovr.ovt{border-top:0;border-bottom:2px solid var(--border);padding-bottom:12px;margin-bottom:4px}
+.ovn b{display:block;font-size:13px}.ovn span{display:block;font-size:11px;color:var(--text-secondary)}
+.ovb{display:flex;flex-direction:column;gap:3px}.ovb button{display:flex;width:100%;align-items:center;gap:8px;font:inherit;font-size:12px;background:none;border:1px solid transparent;border-radius:4px;padding:1px 4px;cursor:pointer;color:var(--text-secondary);text-align:left}
+.ovb button:hover,.ovb button.on{border-color:var(--accent)}.ovb button i{display:block;height:12px;border-radius:2px;flex:none}.ovb button b{color:var(--text-primary)}.ovb small{color:var(--text-secondary)}
+.ovt .ovb button i{height:16px}.ovt .ovb button{font-size:13px}
+@media (max-width:700px){.ovr{grid-template-columns:1fr}}
 .stleg{display:flex;flex-wrap:wrap;gap:6px}.stleg button{font:inherit;font-size:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);border-radius:99px;padding:4px 10px;cursor:pointer}.stleg button b{color:var(--text-primary)}.stleg button.on,.stleg button:hover{border-color:var(--accent)}
 .muted2{color:var(--text-secondary);font-size:11.5px}
 .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:14px}
@@ -281,6 +288,9 @@ function trangThai(t){ if(!daDuyet(t)) return t.du===3?'kd':'cd'; if(!daXL(t)) r
 var TTN={cd:'Chờ CSVC duyệt',kd:'Không duyệt',xl:'Đang xử lý',htp:'Hoàn thành – đã lên phiếu thanh toán',ht0:'Hoàn thành – không mất tiền',htc:'Hoàn thành – thẻ đến T10 (mặc định)'};
 var TTC={cd:'var(--warning)',kd:'var(--axis)',xl:'var(--series-1)',htp:'var(--good)',ht0:'var(--good-2)',htc:'var(--series-3)'};
 var TTO=['cd','xl','htp','ht0','htc','kd'];
+var OVK=['tong','du','kd','ht','cht'], OVN={tong:'Tổng thẻ',du:'Được duyệt',kd:'Không duyệt',ht:'Hoàn thành',cht:'Chưa hoàn thành'};
+var OVC={tong:'var(--warning)',du:'var(--series-1)',kd:'var(--series-2)',ht:'var(--good)',cht:'var(--critical)'};
+function OVG(k,a){ return k==='tong'?a:k==='du'?a.filter(daDuyet):k==='kd'?a.filter(function(t){return t._st==='kd';}):k==='ht'?a.filter(daXL):a.filter(function(t){return t._st==='xl';}); }
 // mốc từng bước: [0 lên thẻ, 1 CSVC duyệt, 2 nhận thông tin, 3 xử lý xong, 4 nghiệm thu, 5 hoàn thành]; null = chưa có / không đo được
 function mocOf(t){
   var c=t.c||null, a=null;
@@ -392,9 +402,23 @@ function renderTQ(){
     kpi('Thời gian tính cả thẻ chưa xong', gio(avgA(hAll)), 'thẻ đã duyệt; thẻ chưa xong tính đến hiện tại')+
     kpi('Tỷ lệ hoàn thành', pcs(HT.length,L.length), nf.format(HT.length)+'/'+nf.format(L.length)+' thẻ lên trong kỳ')+
   '</div>';
-  // thanh trạng thái hiện tại
-  s+='<div class="card"><h3>Trạng thái hiện tại của '+nf.format(L.length)+' thẻ</h3><div class="stbar">'+TTO.map(function(k){ var n=by(L,k).length; return n?'<i style="flex:'+n+';background:'+TTC[k]+'" title="'+TTN[k]+': '+n+'"></i>':''; }).join('')+'</div>'+
-    '<div class="stleg">'+TTO.map(function(k){ var n=by(L,k).length; return '<button data-st="'+k+'" class="'+(SEL.st===k?'on':'')+'"><span class="dot" style="background:'+TTC[k]+'"></span>'+TTN[k]+' <b>'+nf.format(n)+'</b> <span class="muted2">'+pcs(n,L.length)+'</span></button>'; }).join('')+'</div></div>';
+  // tổng quát: tổng / duyệt / không duyệt / hoàn thành / chưa hoàn thành – tổng quát + từng GĐKV (theo bộ lọc)
+  var hDone=function(t){ return dur(t.c,t._m[5]||t._m[3]); };
+  var tgTB=function(k,a){ var h;
+    if(k==='tong') h=a.filter(function(t){return t._st!=='kd';}).map(function(t){ return daXL(t)?hDone(t):(NOW-t.c)/HR; });
+    else if(k==='du') h=a.map(function(t){return dur(t._m[0],t._m[1]);});
+    else if(k==='ht') h=a.map(hDone);
+    else if(k==='cht') h=a.map(function(t){return (NOW-t.c)/HR;});
+    else return null;
+    return avgA(h.filter(function(x){return x!==null;})); };
+  var OVr=[{g:'',ten:'Tổng quát',a:L}].concat(uniq(L.map(function(t){return t.g;})).map(function(g){return {g:g,ten:g||'(chưa có GĐKV)',a:L.filter(function(t){return t.g===g;})};}).sort(function(x,y){return y.a.length-x.a.length;}));
+  s+='<div class="card"><h3>Tổng quát thẻ lên '+K.ten+'</h3><div class="note">Theo bộ lọc đang chọn. Thanh dài theo % so với tổng thẻ của dòng đó. Thời gian = trung bình: Tổng = lên thẻ → hoàn thành (thẻ chưa xong tính đến hiện tại) · Duyệt = lên thẻ → duyệt · Hoàn thành = lên thẻ → hoàn thành · Chưa hoàn thành = đã chờ từ lúc lên thẻ. Bấm vào thanh để xem danh sách thẻ.</div>'+
+    '<div class="ovleg">'+OVK.map(function(k){return '<span><i style="background:'+OVC[k]+'"></i>'+OVN[k]+'</span>';}).join('')+'</div><div class="ov">'+
+    OVr.map(function(r,ri){ var T=r.a.length||1, cd=r.a.filter(function(t){return t._st==='cd';}).length;
+      return '<div class="ovr'+(ri?'':' ovt')+'"><div class="ovn"><b>'+esc(r.ten)+'</b>'+(r.g?'<span>'+esc(mienOf(r.g)||'')+'</span>':'')+(cd?'<span>còn '+nf.format(cd)+' thẻ chờ duyệt</span>':'')+'</div><div class="ovb">'+
+        OVK.map(function(k){ var x=OVG(k,r.a), n=x.length, tg=tgTB(k,x), st='tq|'+k+'|'+r.g;
+          return '<button data-st="'+esc(st)+'" class="'+(SEL.st===st?'on':'')+'"><i style="width:'+Math.max(n/T*62,n?1:0)+'%;background:'+OVC[k]+'"></i><span><b>'+nf.format(n)+'</b>'+(k==='tong'?'':' · '+pcs(n,r.a.length))+(tg!==null&&n?' · ⏱ '+gio(tg)+(tg>=24?' <small>('+ngay(tg)+')</small>':''):'')+'</span></button>'; }).join('')+
+      '</div></div>'; }).join('')+'</div></div>';
   // 6 bước
   function tgDong(lb,x){ return '<div class="tgr"><b>'+(x.n?gio(x.tb):'–')+'</b><span>'+lb+'</span></div>'+(x.n?'<div class="tgn">trung vị '+gio(x.tv)+' · '+nf.format(x.n)+' thẻ</div>':''); }
   function choDong(a){ var h=a.map(choH).filter(function(x){return x!==null;}); return a.length?'<div class="tgn">đã chờ TB '+gio(avgA(h))+' · lâu nhất '+gio(h.length?Math.max.apply(null,h):null)+'</div>':''; }
@@ -485,9 +509,11 @@ function renderTQ(){
 
   // ---- danh sách thẻ theo bước / trạng thái ----
   var LCOL=['Mã phiếu','Trạng thái','Salon','GĐKV','Nhóm thiết bị','Thiết bị','Mô tả','Nội bộ / thợ ngoài','Lên thẻ','Duyệt','Nhận thông tin','Xử lý xong','Nghiệm thu','Hoàn thành','Đã chờ ở bước hiện tại (giờ)','Lên thẻ → xử lý xong (giờ)'];
+  function selA(st){ if(st.indexOf('tq|')===0){ var p=st.split('|'), g=p.slice(2).join('|'); return OVG(p[1],g?L.filter(function(t){return t.g===g;}):L); } return by(L,st); }
+  function selTen(st){ if(st.indexOf('tq|')===0){ var p=st.split('|'), g=p.slice(2).join('|'); return OVN[p[1]]+' – '+(g||'Tổng quát'); } return TTN[st]; }
   function lsRows(){
     var b=B.filter(function(x){return x.k===SEL.k;})[0]||B[2], a;
-    if(SEL.st) a=by(L,SEL.st); else a=SEL.mode==='dang'&&b.dangTen?b.dang:b.qua;
+    if(SEL.st) a=selA(SEL.st); else a=SEL.mode==='dang'&&b.dangTen?b.dang:b.qua;
     var q=(document.getElementById('lsQ').value||'').toLowerCase();
     if(q) a=a.filter(function(t){return [t.m,t.s,t.g,t.n,t.tb,t.mt].join(' ').toLowerCase().indexOf(q)>=0;});
     return a.slice().sort(function(x,y){ var hx=choH(x), hy=choH(y); if(hx!==null||hy!==null) return (hy||-1)-(hx||-1); return y.c-x.c; });
@@ -495,7 +521,7 @@ function renderTQ(){
   function lsVal(t){ var m=t._m; return [t.m,TTN[t._st],t.s,t.g,t.n,t.tb,t.mt,NBL[t._nb],dtt(m[0]),dtt(m[1]),dtt(m[2]),dtt(m[3]),dtt(m[4]),dtt(m[5]),r1(choH(t)),r1(dur(m[0],m[3]))]; }
   function veLS(){
     var b=B.filter(function(x){return x.k===SEL.k;})[0]||B[2];
-    document.getElementById('lsChips').innerHTML=(SEL.st?'<button class="on">'+esc(TTN[SEL.st])+'</button>':
+    document.getElementById('lsChips').innerHTML=(SEL.st?'<button class="on">'+esc(selTen(SEL.st))+' ('+nf.format(selA(SEL.st).length)+')</button>':
       (b.dangTen?'<button data-m="dang" class="'+(SEL.mode==='dang'?'on':'')+'">'+esc(b.ten)+' – '+esc(b.dangTen)+' ('+nf.format(b.dang.length)+')</button>':'')+
       '<button data-m="qua" class="'+(SEL.mode==='qua'||!b.dangTen?'on':'')+'">'+esc(b.ten)+' – đã qua bước ('+nf.format(b.qua.length)+')</button>');
     document.getElementById('lsChips').querySelectorAll('button[data-m]').forEach(function(x){ x.onclick=function(){ SEL.mode=x.dataset.m; LN=200; veLS(); }; });
@@ -507,10 +533,10 @@ function renderTQ(){
   }
   function chonBuoc(k,mode,st){ SEL={k:k||SEL.k,mode:mode||'dang',st:st||''}; LN=200;
     box.querySelectorAll('.fr').forEach(function(x){x.classList.toggle('on',!SEL.st&&x.dataset.k===SEL.k);});
-    box.querySelectorAll('.stleg button').forEach(function(x){x.classList.toggle('on',x.dataset.st===SEL.st);});
+    box.querySelectorAll('.ov button').forEach(function(x){x.classList.toggle('on',x.dataset.st===SEL.st);});
     veLS(); document.getElementById('lsBox').scrollIntoView({behavior:'smooth',block:'start'}); }
   box.querySelectorAll('.fr[data-k]').forEach(function(x){ x.onclick=function(e){ var m=e.target.closest('[data-m]'); chonBuoc(x.dataset.k,m?m.dataset.m:(B.filter(function(b){return b.k===x.dataset.k;})[0].dangTen?'dang':'qua')); }; });
-  box.querySelectorAll('.stleg button').forEach(function(x){ x.onclick=function(){ chonBuoc(null,null,SEL.st===x.dataset.st?'':x.dataset.st); }; });
+  box.querySelectorAll('.ov button').forEach(function(x){ x.onclick=function(){ chonBuoc(null,null,SEL.st===x.dataset.st?'':x.dataset.st); }; });
   document.getElementById('lsQ').oninput=function(){ LN=200; veLS(); };
   document.getElementById('lsX').onclick=function(){ csvTai('the-csvc-theo-buoc.csv',LCOL,lsRows().map(lsVal)); };
   veLS();
