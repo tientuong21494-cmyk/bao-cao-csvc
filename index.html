@@ -305,6 +305,8 @@ function mienOf(g){ return (V.mien||{})[g]||''; }
 // → 4 xử lý xong → 5 nghiệm thu → 6 hoàn thành. Lên phiếu thanh toán = mặc định xử lý xong + nghiệm thu + hoàn thành.
 // Salon nghiệm thu mà không có phiếu = hoàn thành không mất tiền. Thẻ lên đến hết tháng 10/2026 = mặc định hoàn thành.
 var CU=Date.UTC(2026,10,1)-7*3600e3, P10=10*60e3;
+function phStr(p){ return [p.nn&&'Nguyên nhân: '+p.nn,p.pa&&'Phương án: '+p.pa,p.cp&&'Chi phí dự kiến: '+nf.format(p.cp)+' đ'].filter(Boolean).join(' · '); }
+function phTxt(t,cls){ var p=t.ph; if(!p) return ''; return '<div class="'+cls+'">💬 '+esc(p.nv||'CSVC')+' phản hồi '+dtt(p.l)+': '+esc(phStr(p))+'</div>'; }
 function laCu(t){ return t.c&&t.c<CU; }
 function coPhieu(t){ return !!(t.cx||t.pd); }
 function daXL(t){ return coPhieu(t)||!!t.d||t.xn>0||!!t.tx||(laCu(t)&&t.du!==3&&t.xn!==-1); }
@@ -323,7 +325,8 @@ function mocOf(t){
   if(c&&daDuyet(t)) a=(t.ad&&t.ad-c>2*HR)?t.ad:c+P10;   // duyệt muộn (bản ghi thấy thẻ chờ > 2 giờ) thì lấy giờ ghi được
   var d=t.b?null:t.d, cp=t.cx||(t.pd?(t.tp||null):null), x=[]; if(cp)x.push(cp); if(d)x.push(d); if(t.tx>1&&t.tx>=c)x.push(t.tx);
   var m3=x.length?Math.min.apply(null,x):null;
-  return [c, a, a, m3, m3, t._st==='htp'?cp:t._st==='ht0'?d:t._st==='htx'&&t.tx>1?m3:null];
+  var nh=a; if(a&&t.ph&&t.ph.l>=a&&(!m3||t.ph.l<=m3)) nh=t.ph.l;   // NV CSVC phản hồi qua chat = mốc nhận thông tin thật
+  return [c, a, nh, m3, m3, t._st==='htp'?cp:t._st==='ht0'?d:t._st==='htx'&&t.tx>1?m3:null];
 }
 function prepV(){ V.the.forEach(function(t){ t._st=trangThai(t); t._m=mocOf(t); t._nb=t.ch?t.nb:(t.du===2?2:t.du===1?1:0); if(isOpen(t)){ t._ml=maLoi(t); t._han=hanOf(t); t._tt=ttDP(t); } }); }
 function dur(a,b){ if(!a||!b||b<a) return null; var h=(b-a)/HR; return h>V.maxNgay*24?null:h; }
@@ -627,7 +630,7 @@ function renderTQ(){
   barChart(document.getElementById('c2'),cats,[{name:'Lên thẻ',color:col('--warning'),values:thg.map(function(a){return a.length;})},{name:'Hoàn thành',color:col('--good'),values:thg.map(function(a){return OVG('ht',a).length;})},{name:'Chưa hoàn thành',color:col('--critical'),values:thg.map(function(a){return OVG('cht',a).length;})}],{label:'Thẻ lên theo tháng: hoàn thành / chưa hoàn thành'});
 
   // ---- danh sách thẻ theo bước / trạng thái ----
-  var LCOL=['Mã phiếu','Trạng thái','Salon','GĐKV','Nhóm thiết bị','Thiết bị','Mô tả','Nội bộ / thợ ngoài','Lên thẻ','Duyệt','Nhận thông tin','Xử lý xong','Nghiệm thu','Hoàn thành','Đã chờ ở bước hiện tại (giờ)','Lên thẻ → xử lý xong (giờ)'];
+  var LCOL=['Mã phiếu','Trạng thái','Salon','GĐKV','Nhóm thiết bị','Thiết bị','Mô tả','Nội bộ / thợ ngoài','Lên thẻ','Duyệt','Nhận thông tin','Xử lý xong','Nghiệm thu','Hoàn thành','Đã chờ ở bước hiện tại (giờ)','Lên thẻ → xử lý xong (giờ)','CSVC phản hồi (nguyên nhân / phương án / chi phí)'];
   function selA(st){ if(st.indexOf('tq|')===0){ var p=st.split('|'), g=p.slice(2).join('|'); return OVG(p[1],g?L.filter(function(t){return t.g===g;}):L); } return by(L,st); }
   function selTen(st){ if(st.indexOf('tq|')===0){ var p=st.split('|'), g=p.slice(2).join('|'); return OVN[p[1]]+' – '+(g||'Tổng quát'); } return TTN[st]; }
   function lsRows(){
@@ -637,7 +640,7 @@ function renderTQ(){
     if(q) a=a.filter(function(t){return [t.m,t.s,t.g,t.n,t.tb,t.mt].join(' ').toLowerCase().indexOf(q)>=0;});
     return a.slice().sort(function(x,y){ var hx=choH(x), hy=choH(y); if(hx!==null||hy!==null) return (hy||-1)-(hx||-1); return y.c-x.c; });
   }
-  function lsVal(t){ var m=t._m; return [t.m,TTN[t._st],t.s,t.g,t.n,t.tb,t.mt,NBL[t._nb],dtt(m[0]),dtt(m[1]),dtt(m[2]),dtt(m[3]),dtt(m[4]),dtt(m[5]),r1(choH(t)),r1(dur(m[0],m[3]))]; }
+  function lsVal(t){ var m=t._m; return [t.m,TTN[t._st],t.s,t.g,t.n,t.tb,t.mt,NBL[t._nb],dtt(m[0]),dtt(m[1]),dtt(m[2]),dtt(m[3]),dtt(m[4]),dtt(m[5]),r1(choH(t)),r1(dur(m[0],m[3])),t.ph?dtt(t.ph.l)+' – '+phStr(t.ph):'']; }
   function veLS(){
     var b=B.filter(function(x){return x.k===SEL.k;})[0]||B[2];
     document.getElementById('lsChips').innerHTML=(SEL.st?'<button class="on">'+esc(selTen(SEL.st))+' ('+nf.format(selA(SEL.st).length)+')</button>':
@@ -672,7 +675,7 @@ function renderTQ(){
       '<div><span class="dpbad" style="background:'+DPC[t._tt]+'">'+(t._st==='cd'?'Chờ duyệt':conLai(con))+'</span></div>'+
       '<div>⏰ Hạn '+dtt(t._han)+'</div><div>🛠 NV: '+esc(t.nv||'(chưa có)')+'</div><div>👷 '+(NGS[e.ng]||'–')+(e.ng?' · '+(e.biet?'biết ngay':'cần khảo sát'):'')+'</div>'+
       '<div>💰 '+(e.ns?'NS bq '+nf.format(Math.round(e.ns/1000))+'k · trần '+nf.format(Math.round(e.tran/1000))+'k':'chưa có NS chuẩn')+'</div>'+
-      '<div class="dpw">📝 '+esc(String(t.mt||'').slice(0,220))+'</div>'+
+      '<div class="dpw">📝 '+esc(String(t.mt||'').slice(0,220))+'</div>'+phTxt(t,'dpw dpj')+
       (ghep?'<div class="dpw dpj">'+ghep+'</div>':'')+(tre2?'<div class="dpw dpx">⚠ Trễ quá 2 lần thời hạn – báo Quản lý CSVC</div>':'')+
     '</div></div>'; }
   function veDP(){ var a=dpRows(), show=a.slice(0,DPN);

@@ -46,5 +46,17 @@
         "Tuấn Anh"
       ]
     }
+  ],
+  "_ghi_chu_phanHoi": "phanHoi: NV CSVC trả lời qua chat cho từng thẻ → 'luc' là mốc CSVC nhận thông tin; nguyên nhân/phương án/chi phí dự kiến hiện trên thẻ.",
+  "phanHoi": [
+    {
+      "ma": "202612028186",
+      "luc": 1796353687868,
+      "nv": "Phan Tuấn Anh",
+      "nguyenNhan": "Hỏng rơ le máy bơm",
+      "phuongAn": "Thay rơ le mới",
+      "chiPhi": 490000,
+      "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày 04/12/2026 10:28"
+    }
   ]
 }
