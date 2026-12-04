@@ -640,7 +640,7 @@ function renderTQ(){
     if(q) a=a.filter(function(t){return [t.m,t.s,t.g,t.n,t.tb,t.mt].join(' ').toLowerCase().indexOf(q)>=0;});
     return a.slice().sort(function(x,y){ var hx=choH(x), hy=choH(y); if(hx!==null||hy!==null) return (hy||-1)-(hx||-1); return y.c-x.c; });
   }
-  function lsVal(t){ var m=t._m; return [t.m,TTN[t._st],t.s,t.g,t.n,t.tb,t.mt,NBL[t._nb],dtt(m[0]),dtt(m[1]),dtt(m[2]),dtt(m[3]),dtt(m[4]),dtt(m[5]),r1(choH(t)),r1(dur(m[0],m[3])),t.ph?dtt(t.ph.l)+' – '+phStr(t.ph):'']; }
+  function lsVal(t){ var m=t._m; return [t.m,TTN[t._st],t.s,t.g,t.n,t.tb,t.mt,NBL[t._nb],dtt(m[0]),dtt(m[1]),dtt(m[2]),dtt(m[3]),dtt(m[4]),dtt(m[5]),r1(choH(t)),r1(dur(m[0],m[3])),t.ph?dtt(t.ph.l)+' – '+phStr(t.ph)+(m[3]&&t.ph.l>m[3]?' (báo chậm – thẻ đã xử lý xong '+dtt(m[3])+')':''):'']; }
   function veLS(){
     var b=B.filter(function(x){return x.k===SEL.k;})[0]||B[2];
     document.getElementById('lsChips').innerHTML=(SEL.st?'<button class="on">'+esc(selTen(SEL.st))+' ('+nf.format(selA(SEL.st).length)+')</button>':
