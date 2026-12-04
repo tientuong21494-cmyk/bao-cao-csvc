@@ -60,6 +60,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
 .kpi .lb{font-size:12px;color:var(--text-secondary)}
 .kpi .v{font-size:26px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
 .kpi .n{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.dtw{min-width:220px;max-width:340px;white-space:normal}
+#dt td.wrap{min-width:200px}
 .kpi.hero{border-left:4px solid var(--accent)}
 .kpi.hero .v{font-size:34px}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:99px}
@@ -178,7 +180,7 @@ tr.rtot td{font-weight:700;background:var(--surface-2)}
 <header>
   <h1>Báo cáo CSVC</h1>
   <div class="sub" id="sub"></div>
-  <div class="tabs"><button data-t="tq" class="on">Tổng quan &amp; điều phối</button><button data-t="tt">Thanh toán</button><button data-t="bt">Bảng tổng hợp thẻ</button><button data-t="ns">Ngân sách chi tiết</button></div>
+  <div class="tabs"><button data-t="tq" class="on">Tổng quan &amp; điều phối</button><button data-t="tt">Thanh toán</button><button data-t="bt">Bảng tổng hợp thẻ</button><button data-t="ns">Ngân sách chi tiết</button><button data-t="dt">Danh sách đối tác 2026</button></div>
 </header>
 <div id="lock" class="lock"><form id="lf"><h2>Báo cáo CSVC</h2><div class="note">Nhập mật khẩu để xem báo cáo</div><input id="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu"><label class="note"><input id="nho" type="checkbox" checked> Nhớ trên máy này</label><button class="btn" type="submit">Xem báo cáo</button><div id="lm" class="note"></div></form></div>
 <main id="main" class="hide">
@@ -187,6 +189,7 @@ tr.rtot td{font-weight:700;background:var(--surface-2)}
   <section id="tt" class="hide"></section>
   <section id="bt" class="hide"></section>
   <section id="ns" class="hide"></section>
+  <section id="dt" class="hide"></section>
 </main>
 <div class="tip" id="tip"></div>
 <script>
@@ -201,7 +204,7 @@ function col(name){ return getComputedStyle(document.documentElement).getPropert
 // ---------- khung ----------
 document.querySelectorAll('.tabs button').forEach(function(b){ b.onclick=function(){
   document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
-  ['tq','tt','bt','ns'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==b.dataset.t);});
+  ['tq','tt','bt','ns','dt'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==b.dataset.t);});
 };});
 var tip=document.getElementById('tip');
 function showTip(e,html){ tip.innerHTML=html; tip.style.display='block'; var x=e.clientX+14, y=e.clientY+14+window.scrollY;
@@ -840,17 +843,66 @@ function renderNS(){
 }
 
 // ---------- khởi động ----------
+// ---------- TAB: DANH SÁCH ĐỐI TÁC 2026 (từ Sheet "Tổng hợp CSVC" – Việc 3, bản chụp; mã hóa cùng mật khẩu) ----------
+var DT=null, DTF0={q:'',pl:'',mien:'',gd:'',nhom:'',loi:'',salon:'',thang:'',cuong:'',sdt:'',sx:'phieu'}, DTF=Object.assign({},DTF0);
+var DTSX=[['phieu','Số phiếu (nhiều → ít)'],['tien','Tổng tiền (cao → thấp)'],['dg','Đơn giá TB / phiếu (cao → thấp)'],['salon','Số salon (nhiều → ít)'],['thang','Số tháng có việc (nhiều → ít)'],['ten','Tên đối tác (A → Z)'],['stt','STT gốc']];
+function dtLoc(r){ var q=DTF.q.toLowerCase();
+  return (!DTF.pl||r.pl===DTF.pl)&&(!DTF.mien||r.mien.indexOf(DTF.mien)>=0)&&(!DTF.gd||r.gd.indexOf(DTF.gd)>=0)&&(!DTF.nhom||r.nhom.some(function(x){return x[0]===DTF.nhom;}))&&
+    (!DTF.loi||r.loi.some(function(x){return x[0]===DTF.loi;}))&&(!DTF.salon||r.salon.indexOf(DTF.salon)>=0)&&(!DTF.thang||r.thang.indexOf(DTF.thang)>=0)&&
+    (!DTF.cuong||String(r.cuong)===DTF.cuong)&&(!DTF.sdt||(DTF.sdt==='1'?!!r.sdt:!r.sdt))&&
+    (!q||[r.ten,r.sdt,r.salon.join(' '),r.gd.join(' '),r.gc,r.nhom.map(function(x){return x[0];}).join(' '),r.loi.map(function(x){return x[0];}).join(' ')].join(' ').toLowerCase().indexOf(q)>=0); }
+function dtSort(a){ var k=DTF.sx, f={phieu:function(x,y){return y.nP-x.nP||y.tien-x.tien;},tien:function(x,y){return y.tien-x.tien;},dg:function(x,y){return y.dg-x.dg;},salon:function(x,y){return y.nS-x.nS||y.nP-x.nP;},thang:function(x,y){return y.nT-x.nT||y.nP-x.nP;},ten:function(x,y){return x.ten.localeCompare(y.ten,'vi');},stt:function(x,y){return x.stt-y.stt;}}[k]; return a.slice().sort(f); }
+var DTH=['STT','Tên đối tác','SĐT','Phân loại','Miền','GĐKV các salon đã làm','Nhóm việc đã làm (số phiếu)','5 lỗi làm nhiều nhất (số phiếu)','Salon đã làm','Số salon','Số phiếu','Tổng tiền (đ)','Đơn giá TB / phiếu (đ)','Tháng có việc','Số tháng','Nhóm anh Cường làm trực tiếp 2027','Thời gian đến sau khi gọi','Ghi chú gộp / cần xác nhận'];
+function dtVal(r){ var j=function(a){return a.map(function(x){return x[0]+(x[1]?' ('+x[1]+')':'');}).join('; ');};
+  return [r.stt,r.ten,r.sdt,r.pl,r.mien,r.gd.join(', '),r.cpl&&!r.nhom.length?'(chưa phân loại – thẻ T11)':j(r.nhom),j(r.loi),r.salon.join(', '),r.nS,r.nP,r.tien,r.dg,r.thang.join(', '),r.nT,r.cuong?'✔':'',r.den,r.gc]; }
+function renderDT(){
+  var box=document.getElementById('dt'); if(!box) return;
+  if(!DT){ box.innerHTML='<div class="card"><div class="empty">Chưa tải được danh sách đối tác.</div></div>'; return; }
+  var all=DT.rows, a=dtSort(all.filter(dtLoc));
+  var cnt=function(get){ var m={}; all.forEach(function(r){ get(r).forEach(function(k){ m[k]=(m[k]||0)+1; }); }); return m; };
+  var nhomM=cnt(function(r){return r.nhom.map(function(x){return x[0];});}), loiM=cnt(function(r){return r.loi.map(function(x){return x[0];});});
+  var sel=function(k,lab,list,allLab){ return '<label>'+lab+'<select data-k="'+k+'"><option value="">'+(allLab||'Tất cả')+'</option>'+list.map(function(o){ o=Array.isArray(o)?o:[o,o]; return '<option value="'+esc(o[0])+'"'+(DTF[k]===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></label>'; };
+  var srt=function(m){ return Object.keys(m).sort(function(x,y){return x.localeCompare(y,'vi');}).map(function(k){return [k,k+' ('+m[k]+')'];}); };
+  var thang=uniq([].concat.apply([],all.map(function(r){return r.thang;}))).sort(function(x,y){return +x.slice(1)-(+y.slice(1));});
+  var nP=a.reduce(function(s,r){return s+r.nP;},0), tien=a.reduce(function(s,r){return s+r.tien;},0);
+  var s=sec('','Danh sách đối tác 2026','Bản chụp từ Google Sheet "Tổng hợp CSVC" – tab "Việc 3 – Danh sách đối tác 2026" (cập nhật vào báo cáo '+dstr(DT.capNhat)+'). Sửa trên Sheet rồi báo để cập nhật lại.');
+  s+='<div class="filters">'+'<label>Tìm<input id="dtQ" value="'+esc(DTF.q)+'" placeholder="Tên, SĐT, salon, ghi chú…"></label>'+
+    sel('pl','Phân loại',uniq(all.map(function(r){return r.pl;})))+sel('mien','Miền',['Bắc','Nam'])+sel('gd','GĐKV đã làm',uniq([].concat.apply([],all.map(function(r){return r.gd;}))))+
+    sel('nhom','Nhóm việc',srt(nhomM))+sel('loi','Lỗi đã làm',srt(loiM))+sel('salon','Salon đã làm',uniq([].concat.apply([],all.map(function(r){return r.salon;}))))+
+    sel('thang','Tháng có việc',thang)+sel('cuong','Nhóm anh Cường 2027',[['1','Có (✔)'],['0','Không']])+sel('sdt','SĐT',[['1','Có SĐT'],['0','Chưa có SĐT']])+
+    '<label>Sắp xếp<select data-k="sx">'+DTSX.map(function(o){return '<option value="'+o[0]+'"'+(DTF.sx===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></label>'+
+    (Object.keys(DTF0).some(function(k){return k!=='sx'&&DTF[k];})?'<button class="lnk" id="dtClr">Bỏ lọc</button>':'')+'</div>';
+  s+='<div class="kpis">'+[['Số đối tác',a.length,'/ '+nf.format(all.length)+' trong danh sách'],['Thường xuyên',a.filter(function(r){return r.pl==='Thường xuyên';}).length,'đề xuất, chờ chốt'],['Số phiếu thuê',nP,''],['Tổng tiền (đ)',tien,''],['Đơn giá TB / phiếu (đ)',nP?Math.round(tien/nP):null,''],['Nhóm anh Cường 2027',a.filter(function(r){return r.cuong;}).length,'đối tác có ✔']].map(function(k){
+      return '<div class="kpi"><div class="lb">'+k[0]+'</div><div class="v">'+f(k[1])+'</div><div class="n">'+k[2]+'</div></div>'; }).join('')+'</div>';
+  s+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="note">'+nf.format(a.length)+' đối tác · '+esc((DTSX.filter(function(x){return x[0]===DTF.sx;})[0]||DTSX[0])[1])+'</div><button class="btn2" id="dtX">Tải CSV</button></div>'+
+    table([DTH].concat(a.map(dtVal)),{money:[11,12],max:640})+'</div>';
+  s+='<div class="card"><div class="note">'+DT.ghiChu.map(esc).join('<br>')+'</div></div>';
+  box.innerHTML=s;
+  box.querySelectorAll('select[data-k]').forEach(function(x){ x.onchange=function(){ DTF[x.dataset.k]=x.value; var y=window.scrollY; renderDT(); window.scrollTo(0,y); }; });
+  var q=document.getElementById('dtQ'), tm; q.oninput=function(){ clearTimeout(tm); tm=setTimeout(function(){ DTF.q=q.value; var y=window.scrollY; renderDT(); window.scrollTo(0,y); var n=document.getElementById('dtQ'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); },300); };
+  var c=document.getElementById('dtClr'); if(c) c.onclick=function(){ DTF=Object.assign({},DTF0,{sx:DTF.sx}); renderDT(); };
+  document.getElementById('dtX').onclick=function(){ csvTai('doi-tac-2026.csv',DTH,a.map(dtVal)); };
+}
 function start(){
   var t=D.capNhatLuc?new Date(D.capNhatLuc):null;
   document.getElementById('sub').textContent='Cập nhật lúc '+(t?t.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'–')+' · tự động 2 tiếng/lần (8h–22h) · Nguồn: Lark Base Báo hỏng – Sửa chữa CSVC & Chi phí vận hành';
   if(D.loi){ var e=document.getElementById('err'); e.textContent='⚠ '+D.loi; e.classList.remove('hide'); }
   V=D.v2; NOW=D.capNhatLuc||Date.now(); if(V&&!V._prep){ prepV(); V._prep=1; }
-  renderTQ(); renderTT(); renderBT(); renderNS();
+  renderTQ(); renderTT(); renderBT(); renderNS(); renderDT();
   if(location.hash==='#tab-ns') document.querySelector('.tabs button[data-t=ns]').click();
 }
 // ---------- mở khóa: tải dữ liệu đã mã hóa, giải mã bằng mật khẩu ----------
 var KEY_NHO='bccsvc-pw';
 function b64u(s){ var b=atob(s), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i); return u; }
+function giaiMa(url,pw){
+  return fetch(url+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('Chưa có dữ liệu ('+r.status+')'); return r.json(); })
+  .then(function(j){
+    return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey'])
+      .then(function(k){ return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64u(j.salt),iterations:j.iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']); })
+      .then(function(key){ return crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(j.iv)},key,b64u(j.ct)); })
+      .then(function(buf){ return JSON.parse(new TextDecoder().decode(buf)); }, function(){ throw new Error('Sai mật khẩu'); });
+  });
+}
 function moKhoa(pw){
   var lm=document.getElementById('lm'); lm.textContent='Đang mở…';
   return fetch('data.enc.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('Chưa có dữ liệu ('+r.status+')'); return r.json(); })
@@ -865,7 +917,7 @@ function moKhoa(pw){
     if(document.getElementById('nho').checked) try{localStorage.setItem(KEY_NHO,pw);}catch(e){}
     document.getElementById('lock').classList.add('hide'); document.getElementById('main').classList.remove('hide');
     document.querySelector('.tabs').classList.remove('hide');
-    start();
+    return giaiMa('doi-tac.enc.json',pw).then(function(x){DT=x;},function(){DT=null;}).then(start);
   })
   .catch(function(e){ lm.textContent=e.message; try{localStorage.removeItem(KEY_NHO);}catch(x){} });
 }
