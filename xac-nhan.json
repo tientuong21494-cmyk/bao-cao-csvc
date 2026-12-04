@@ -58,5 +58,13 @@
       "chiPhi": 490000,
       "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày 04/12/2026 10:28"
     }
+  ],
+  "_ghi_chu_xong": "xong: Tường báo từng thẻ đã xử lý xong (ưu tiên hơn danh sách tồn) → mốc xử lý xong = luc.",
+  "xong": [
+    {
+      "ma": "202611138018",
+      "luc": 1796355947178,
+      "nguon": "Tường báo 04/12/2026 (trước đó nằm trong danh sách tồn Tuấn Anh 03/12)"
+    }
   ]
 }
