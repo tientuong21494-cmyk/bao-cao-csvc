@@ -57,6 +57,69 @@
    "phuongAn": "Thay rơ le mới",
    "chiPhi": 490000,
    "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày 04/12/2026 10:28"
+  },
+  {
+   "ma": "202612038197",
+   "luc": 1796384280000,
+   "nv": "Trần Thanh Phúc",
+   "nguyenNhan": "Chảy nước uống (van vòi nước lọc vỡ)",
+   "phuongAn": "Nội bộ sửa xong",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12)"
+  },
+  {
+   "ma": "202611268143",
+   "luc": 1796384280000,
+   "nv": "Trần Thanh Phúc",
+   "nguyenNhan": "Lắp loa 2 lầu",
+   "phuongAn": "Thợ ngoài",
+   "chiPhi": 500000,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12)"
+  },
+  {
+   "ma": "202612038200",
+   "luc": 1796384280000,
+   "nv": "Trần Thanh Phúc",
+   "nguyenNhan": "Giường phi thuyền 2 hỏng bơm",
+   "phuongAn": "Nội bộ sửa xong",
+   "chiPhi": 900000,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12) – báo 1,8tr cho giường 2 + 3, chia đều tạm tính"
+  },
+  {
+   "ma": "202612038201",
+   "luc": 1796384280000,
+   "nv": "Trần Thanh Phúc",
+   "nguyenNhan": "Giường phi thuyền 3 hỏng bơm",
+   "phuongAn": "Nội bộ sửa xong",
+   "chiPhi": 900000,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12) – báo 1,8tr cho giường 2 + 3, chia đều tạm tính"
+  },
+  {
+   "ma": "202612048214",
+   "luc": 1796384280000,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Máy sấy hỏng nặng, chi phí sửa cao",
+   "phuongAn": "Chưa xong – đề xuất order máy sấy mới",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12) – áp cho các thẻ máy sấy 65 CD đang mở"
+  },
+  {
+   "ma": "202611057928",
+   "luc": 1796384280000,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Máy sấy hỏng nặng, chi phí sửa cao",
+   "phuongAn": "Chưa xong – đề xuất order máy sấy mới",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12) – áp cho các thẻ máy sấy 65 CD đang mở"
+  },
+  {
+   "ma": "202611178059",
+   "luc": 1796384280000,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Máy sấy hỏng nặng, chi phí sửa cao",
+   "phuongAn": "Chưa xong – đề xuất order máy sấy mới",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12) – áp cho các thẻ máy sấy 65 CD đang mở"
   }
  ],
  "_ghi_chu_xong": "xong: Tường báo từng thẻ đã xử lý xong (ưu tiên hơn danh sách tồn) → mốc xử lý xong = luc.",
@@ -80,6 +143,26 @@
    "ma": "202612028184",
    "luc": 1796446800000,
    "nguon": "Tường báo 05/12/2026: 29 HB xong loa 12:00 05/12"
+  },
+  {
+   "ma": "202611308164",
+   "luc": 1796356327802,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: Phúc báo 04/12/2026 10:52 \"Đã lắp xong loa 103TN, 12LĐT\""
+  },
+  {
+   "ma": "202611258128",
+   "luc": 1796356327802,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: Phúc báo 04/12/2026 10:52 \"Đã lắp xong loa 103TN, 12LĐT\""
+  },
+  {
+   "ma": "202612038197",
+   "luc": 1796384280000,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12)"
+  },
+  {
+   "ma": "202611268143",
+   "luc": 1796384280000,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12)"
   }
  ]
 }
