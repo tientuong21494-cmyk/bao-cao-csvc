@@ -120,6 +120,24 @@
    "phuongAn": "Chưa xong – đề xuất order máy sấy mới",
    "chiPhi": 0,
    "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12) – áp cho các thẻ máy sấy 65 CD đang mở"
+  },
+  {
+   "ma": "202611288158",
+   "luc": 1796446857481,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Dây vòi hỏng",
+   "phuongAn": "Thay dây vòi – đã xong",
+   "chiPhi": 100000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Tuấn Anh báo 12:00 05/12/2026"
+  },
+  {
+   "ma": "202611288157",
+   "luc": 1796446857481,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "3 giường gội rách da",
+   "phuongAn": "Bọc lại giường – chưa bọc, đang chờ xin chi phí",
+   "chiPhi": 1055000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Tuấn Anh báo 12:00 05/12/2026"
   }
  ],
  "_ghi_chu_xong": "xong: Tường báo từng thẻ đã xử lý xong (ưu tiên hơn danh sách tồn) → mốc xử lý xong = luc.",
@@ -163,6 +181,11 @@
    "ma": "202611268143",
    "luc": 1796384280000,
    "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: báo cáo 18:38 04/12/2026 (Tường chuyển 05/12)"
+  },
+  {
+   "ma": "202611288158",
+   "luc": 1796446857481,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Tuấn Anh báo 12:00 05/12/2026 \"168nvc thay dây vòi xịt 100k\" (ghép với thẻ vòi sen giường gội gãy)"
   }
  ]
 }
