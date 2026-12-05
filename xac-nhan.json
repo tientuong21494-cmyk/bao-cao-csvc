@@ -1,70 +1,75 @@
 {
-  "_ghi_chu": "Xác nhận qua chat: thẻ lên trước 'luc', của NV CSVC trong 'nv' (bỏ trống = tất cả), chưa xử lý xong trên Base và KHÔNG nằm trong 'ton' → tính đã xử lý xong (mốc = 'luc').",
-  "dot": [
-    {
-      "luc": 1796270108963,
-      "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày 03/12/2026 11:15 (danh sách Phúc báo)",
-      "ton": [
-        "202612028185",
-        "202612028184",
-        "202612028183",
-        "202612028179",
-        "202612028176",
-        "202612028175",
-        "202611198078",
-        "202611087954",
-        "202611258128",
-        "202611258131",
-        "202611258140",
-        "202611138013",
-        "202611308169",
-        "202611308170",
-        "202611268143",
-        "202611138011",
-        "202611308164",
-        "202611168055"
-      ],
-      "nv": [
-        "Trần Thanh Phúc"
-      ]
-    },
-    {
-      "luc": 1796276699411,
-      "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày 03/12/2026 ~13:00–13:05 (danh sách Tuấn Anh báo)",
-      "ton": [
-        "202611288158",
-        "202611288157",
-        "202611057928",
-        "202607156915",
-        "202610167771",
-        "202611107977",
-        "202611097969",
-        "202611138018",
-        "202611208095"
-      ],
-      "nv": [
-        "Tuấn Anh"
-      ]
-    }
-  ],
-  "_ghi_chu_phanHoi": "phanHoi: NV CSVC trả lời qua chat cho từng thẻ → 'luc' là mốc CSVC nhận thông tin; nguyên nhân/phương án/chi phí dự kiến hiện trên thẻ.",
-  "phanHoi": [
-    {
-      "ma": "202612028186",
-      "luc": 1796353687868,
-      "nv": "Phan Tuấn Anh",
-      "nguyenNhan": "Hỏng rơ le máy bơm",
-      "phuongAn": "Thay rơ le mới",
-      "chiPhi": 490000,
-      "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày 04/12/2026 10:28"
-    }
-  ],
-  "_ghi_chu_xong": "xong: Tường báo từng thẻ đã xử lý xong (ưu tiên hơn danh sách tồn) → mốc xử lý xong = luc.",
-  "xong": [
-    {
-      "ma": "202611138018",
-      "luc": 1796355947178,
-      "nguon": "Tường báo 04/12/2026 (trước đó nằm trong danh sách tồn Tuấn Anh 03/12)"
-    }
-  ]
+ "_ghi_chu": "Xác nhận qua chat: thẻ lên trước 'luc', của NV CSVC trong 'nv' (bỏ trống = tất cả), chưa xử lý xong trên Base và KHÔNG nằm trong 'ton' → tính đã xử lý xong (mốc = 'luc').",
+ "dot": [
+  {
+   "luc": 1796270108963,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày 03/12/2026 11:15 (danh sách Phúc báo)",
+   "ton": [
+    "202612028185",
+    "202612028184",
+    "202612028183",
+    "202612028179",
+    "202612028176",
+    "202612028175",
+    "202611198078",
+    "202611087954",
+    "202611258128",
+    "202611258131",
+    "202611258140",
+    "202611138013",
+    "202611308169",
+    "202611308170",
+    "202611268143",
+    "202611138011",
+    "202611308164",
+    "202611168055"
+   ],
+   "nv": [
+    "Trần Thanh Phúc"
+   ]
+  },
+  {
+   "luc": 1796276699411,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày 03/12/2026 ~13:00–13:05 (danh sách Tuấn Anh báo)",
+   "ton": [
+    "202611288158",
+    "202611288157",
+    "202611057928",
+    "202607156915",
+    "202610167771",
+    "202611107977",
+    "202611097969",
+    "202611138018",
+    "202611208095"
+   ],
+   "nv": [
+    "Tuấn Anh"
+   ]
+  }
+ ],
+ "_ghi_chu_phanHoi": "phanHoi: NV CSVC trả lời qua chat cho từng thẻ → 'luc' là mốc CSVC nhận thông tin; nguyên nhân/phương án/chi phí dự kiến hiện trên thẻ.",
+ "phanHoi": [
+  {
+   "ma": "202612028186",
+   "luc": 1796353687868,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Hỏng rơ le máy bơm",
+   "phuongAn": "Thay rơ le mới",
+   "chiPhi": 490000,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày 04/12/2026 10:28"
+  }
+ ],
+ "_ghi_chu_xong": "xong: Tường báo từng thẻ đã xử lý xong (ưu tiên hơn danh sách tồn) → mốc xử lý xong = luc.",
+ "xong": [
+  {
+   "ma": "202611138018",
+   "luc": 1796355947178,
+   "nguon": "Tường báo 04/12/2026 (trước đó nằm trong danh sách tồn Tuấn Anh 03/12)"
+  },
+  {
+   "ma": "202612028185",
+   "luc": 1796378400000,
+   "nguon": "Tường báo 05/12/2026: PCCC 12 LDT xong 04/12 (giờ chưa rõ, ghi 17:00)"
+  }
+ ]
 }
