@@ -138,6 +138,87 @@
    "phuongAn": "Bọc lại giường – chưa bọc, đang chờ xin chi phí",
    "chiPhi": 1055000,
    "nguon": "Nhóm CSVC Phúc Tuấn Anh: Tuấn Anh báo 12:00 05/12/2026"
+  },
+  {
+   "ma": "202612048208",
+   "luc": 1796454228172,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Rò rỉ nước nhà vệ sinh",
+   "phuongAn": "Nội bộ sửa xong",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 14:03 05/12/2026 \"346 kt rò rỉ nước nhà vệ sinh xong chi phí 0, nội bộ\""
+  },
+  {
+   "ma": "202612038190",
+   "luc": 1796454487611,
+   "nv": "Trần Thanh Phúc",
+   "nguyenNhan": "",
+   "phuongAn": "Thợ ngoài – đã xong (chưa báo chi phí)",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 14:08 05/12/2026 \"145THT tất cả các thẻ đã xong. Thợ ngoài\""
+  },
+  {
+   "ma": "202612038196",
+   "luc": 1796454487611,
+   "nv": "Trần Thanh Phúc",
+   "nguyenNhan": "",
+   "phuongAn": "Thợ ngoài – đã xong (chưa báo chi phí)",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 14:08 05/12/2026 \"145THT tất cả các thẻ đã xong. Thợ ngoài\""
+  },
+  {
+   "ma": "202612058216",
+   "luc": 1796474698693,
+   "nv": "Trần Thanh Phúc",
+   "nguyenNhan": "Thay bản lề cửa",
+   "phuongAn": "Thợ ngoài – đã xong",
+   "chiPhi": 700000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 19:44 05/12/2026 \"8CVL cửa xong. Thợ ngoài 700k / Máy giặt xong 300k. Thợ ngoài\""
+  },
+  {
+   "ma": "202611218106",
+   "luc": 1796474698693,
+   "nv": "Trần Thanh Phúc",
+   "nguyenNhan": "Máy giặt",
+   "phuongAn": "Thợ ngoài – đã xong",
+   "chiPhi": 300000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 19:44 05/12/2026 \"8CVL cửa xong. Thợ ngoài 700k / Máy giặt xong 300k. Thợ ngoài\""
+  },
+  {
+   "ma": "202612048210",
+   "luc": 1796533433629,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Máy sấy không khô",
+   "phuongAn": "Thợ ngoài – đã xong",
+   "chiPhi": 750000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 12:03 06/12/2026 \"máy sấy 39hbt 750k thợ ngoài / vòi xịt 10tp 510k / 382nt thay dây vòi gội + ổ điện 380k thợ ngoài\""
+  },
+  {
+   "ma": "202612048212",
+   "luc": 1796533433629,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Lắp thêm vòi xịt WC",
+   "phuongAn": "Đã xong",
+   "chiPhi": 510000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 12:03 06/12/2026 \"máy sấy 39hbt 750k thợ ngoài / vòi xịt 10tp 510k / 382nt thay dây vòi gội + ổ điện 380k thợ ngoài\""
+  },
+  {
+   "ma": "202612058220",
+   "luc": 1796533433629,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Thay dây vòi gội + lắp thêm ổ điện 1 giường gội",
+   "phuongAn": "Thợ ngoài – đã xong",
+   "chiPhi": 380000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 12:03 06/12/2026 \"máy sấy 39hbt 750k thợ ngoài / vòi xịt 10tp 510k / 382nt thay dây vòi gội + ổ điện 380k thợ ngoài\""
+  },
+  {
+   "ma": "202612058221",
+   "luc": 1796543446612,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Thay 6 gối gội",
+   "phuongAn": "Chưa xong – gối đang đặt, chờ về thay",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 14:50 06/12/2026 \"90nh thay gối gội: gối đang đặt chờ về rồi thay\""
   }
  ],
  "_ghi_chu_xong": "xong: Tường báo từng thẻ đã xử lý xong (ưu tiên hơn danh sách tồn) → mốc xử lý xong = luc.",
@@ -186,6 +267,36 @@
    "ma": "202611288158",
    "luc": 1796446857481,
    "nguon": "Nhóm CSVC Phúc Tuấn Anh: Tuấn Anh báo 12:00 05/12/2026 \"168nvc thay dây vòi xịt 100k\" (ghép với thẻ vòi sen giường gội gãy)"
+  },
+  {
+   "ma": "202612048208",
+   "luc": 1796454228172,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 14:03 05/12/2026 \"346 kt rò rỉ nước nhà vệ sinh xong chi phí 0, nội bộ\""
+  },
+  {
+   "ma": "202612038190",
+   "luc": 1796454487611,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 14:08 05/12/2026 \"145THT tất cả các thẻ đã xong. Thợ ngoài\""
+  },
+  {
+   "ma": "202612038196",
+   "luc": 1796454487611,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 14:08 05/12/2026 \"145THT tất cả các thẻ đã xong. Thợ ngoài\""
+  },
+  {
+   "ma": "202612058216",
+   "luc": 1796474698693,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 19:44 05/12/2026 \"8CVL cửa xong. Thợ ngoài 700k / Máy giặt xong 300k. Thợ ngoài\""
+  },
+  {
+   "ma": "202612048210",
+   "luc": 1796533433629,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 12:03 06/12/2026 \"máy sấy 39hbt 750k thợ ngoài / vòi xịt 10tp 510k / 382nt thay dây vòi gội + ổ điện 380k thợ ngoài\""
+  },
+  {
+   "ma": "202612058220",
+   "luc": 1796533433629,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 12:03 06/12/2026 \"máy sấy 39hbt 750k thợ ngoài / vòi xịt 10tp 510k / 382nt thay dây vòi gội + ổ điện 380k thợ ngoài\""
   }
  ]
 }
