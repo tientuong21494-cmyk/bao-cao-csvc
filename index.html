@@ -709,79 +709,235 @@ function renderTQ(){
   var c=document.getElementById('fClr'); if(c)c.onclick=function(){ F=Object.assign({},F0); renderTQ(); };
 }
 
-// ---------- TAB: THANH TOÁN (phiếu xin chi CSVC – lọc theo khoảng ngày xin) ----------
-var P0={ky:'30n',tu:'',den:'',mien:'',gd:'',nb:'',st:'',q:''}, PF=Object.assign({},P0), PN=200;
+// ---------- TAB: THANH TOÁN (phiếu xin chi CP CSVC – cùng khung với Tổng quan & điều phối) ----------
+// Quy trình: 1 SM lên phiếu → 2 GĐKV (Cấp 1) → 3 Tường (Cấp 2.1) → 4 anh Cường (Cấp 2.2) → 5 Ngô Hoàng Quân (Cấp 3) → 6 KTTT–KSNB (Cấp 4) → 7 CFO (Cấp 5) → 8 hoàn tất thanh toán.
+// Một cấp bất kỳ từ chối → SM lên lại phiếu mới.
+var P0={ky:'30n',tu:'',den:'',mien:'',gd:'',salon:'',sm:'',st:'',cap:'',ng:'',q:'',ttt:'',pb:'',vat:'',nb:''}, PF=Object.assign({},P0), PN=200;
+var PSEL={k:'3',mode:'dang',st:''}, PD={tt:'',k:'',sx:'cho',q:''}, PDN=60;
 var STV={'Approved':'Đã duyệt','Under Review':'Chờ duyệt','Rejected':'Từ chối','Recalled':'Thu hồi'};
 function stOf(p){ return STV[p.st]||p.st||''; }
 var THE_BY_MA=null;
 function theOf(m){ if(!THE_BY_MA){ THE_BY_MA={}; V.the.forEach(function(t){THE_BY_MA[t.m]=t;}); } return THE_BY_MA[m]; }
-function ttLoc(p){ return (!PF.mien||mienOf(p.g)===PF.mien)&&(!PF.gd||p.g===PF.gd)&&(!PF.nb||p.nb===+PF.nb); }
-var TCOL=[['m','Mã phiếu chi'],['c','Ngày xin'],['s','Salon'],['mien','Miền'],['g','GĐKV'],['nb','Người xử lý'],['st','Trạng thái'],['tien','Số tiền (đ)'],['the','Mã thẻ CSVC'],['dg','Diễn giải']];
-function tval(p,k){ switch(k){ case 'c':return dstr(p.c); case 'mien':return mienOf(p.g); case 'nb':return NBn[p.nb]; case 'st':return stOf(p); default:return p[k]===undefined?'':p[k]; } }
+var PB=[null,{ten:'1. SM lên phiếu',ai:'SM'},{ten:'2. GĐKV duyệt',cap:'Cấp 1',ai:'GĐKV'},{ten:'3. Tường duyệt',cap:'Cấp 2.1',ai:'Nguyễn Tiến Tường'},{ten:'4. Anh Cường duyệt',cap:'Cấp 2.2',ai:'Hoàng Mạnh Cường'},
+  {ten:'5. Ngô Hoàng Quân duyệt',cap:'Cấp 3',ai:'Ngô Hoàng Quân'},{ten:'6. KTTT – KSNB duyệt',cap:'Cấp 4',ai:'Vũ Thị Soi, Lương Thị Thúy'},{ten:'7. CFO duyệt',cap:'Cấp 5',ai:'Đỗ Thị Thu Hiền'},{ten:'8. Hoàn tất thanh toán',cap:'Kế toán',ai:'Kế toán'}];
+function buocP(p){ if(p.st==='Approved') return 8; if(p.st!=='Under Review') return 0; var c=String(p.cap||'');
+  return /Cấp 1/.test(c)?2:/Cấp 2\.2/.test(c)?4:/Cấp 2/.test(c)?3:/Cấp 3/.test(c)?5:/Cấp 4/.test(c)?6:/Cấp 5/.test(c)?7:2; }
+function daQua(p,s){ return s===1?true:s===8?!!p.tt:buocP(p)>s; }
+function dangO(p,s){ var b=buocP(p); return s===8?(b===8&&!p.tt):(b===s); }
+function mcOf(p,k){ var v=(p.mc||{})[k]; return k===2||k==='2'?p.c:(v||0); }
+// thời gian ở bước s (giờ) = vào bước sau – vào bước s; bước 8 = duyệt xong → thanh toán
+function raBuoc(p,s){ var mc=p.mc||{}; if(s===8) return mc['9']||0; for(var k=s+1;k<=8;k++){ if(mc[String(k)]) return mc[String(k)]; } return 0; }
+function hBuoc(p,s){ var a=s===8?(p.mc||{})['8']:mcOf(p,s), b=raBuoc(p,s); return a&&b&&b>=a?(b-a)/HR:null; }
+function hTuXin(p,s){ var b=raBuoc(p,s); return p.c&&b&&b>=p.c?(b-p.c)/HR:null; }
+function vaoHT(p){ var b=buocP(p); if(!b||(b===8&&p.tt)) return null; var v=b===8?(p.mc||{})['8']:mcOf(p,b); return v||null; }
+function choP(p){ var v=vaoHT(p); return v?(NOW-v)/HR:(p.c&&(buocP(p)&&!(buocP(p)===8&&p.tt))?(NOW-p.c)/HR:null); }
+var HSN={the0:'Thiếu mã thẻ CSVC',the1:'Mã thẻ CSVC không khớp thẻ nào',dg:'Diễn giải thiếu mục',lech:'Tổng tiền trong diễn giải khác số tiền tạm ứng'};
+var HSM={nn:'nguyên nhân',pa:'phương án',vt:'giá vật tư',nc:'giá nhân công',tong:'tổng tiền',tho:'thông tin thợ'};
+function hsTxt(p){ return (p.hs||[]).map(function(x){ var a=x.split(':'); return a[0]==='dg'?'Diễn giải thiếu: '+a[1].split('.').map(function(k){return HSM[k];}).join(', '):a[0]==='lech'?'Diễn giải ghi tổng '+nf.format(+a[1])+' đ ≠ tạm ứng '+nf.format(p.tien)+' đ':HSN[a[0]]; }).join(' · '); }
+function linkP(p){ return p.iid?'https://applink.larksuite.com/client/mini_program/open?appId=cli_9c7cc8a9a9edd105&mode=appCenter&path_pc=pc/pages/in-process/index?instanceId='+p.iid+'&source=bitable&path=pages/detail/index?instanceId='+p.iid+'&source=bitable':''; }
+function ttOf(p){ return p.ttt||(p.st==='Approved'?'Chờ thanh toán':''); }
+function pLoc(p,boKy){ var K=PF._K;
+  return (boKy||K.in(p.c))&&(!PF.mien||mienOf(p.g)===PF.mien)&&(!PF.gd||p.g===PF.gd)&&(!PF.salon||p.s===PF.salon)&&(!PF.sm||p.sm===PF.sm)&&(!PF.st||stOf(p)===PF.st)
+    &&(!PF.cap||(PB[buocP(p)]||{}).cap===PF.cap)&&(!PF.ng||String(p.ng||'').indexOf(PF.ng)>=0)&&(!PF.q||String(p.the||'').indexOf(PF.q.trim())>=0)
+    &&(!PF.ttt||ttOf(p)===PF.ttt)&&(!PF.pb||(p.th===+PF.pb))&&(PF.vat===''||(p.vat?1:0)===+PF.vat)&&(!PF.nb||p.nb===+PF.nb); }
+var PSEG=['tong','ok','tt','cd','tc'], PSN={tong:'Tổng phiếu',ok:'Đã duyệt',tt:'Đã thanh toán',cd:'Đang chờ duyệt',tc:'Từ chối / thu hồi'};
+var PSC={tong:'var(--warning)',ok:'var(--series-1)',tt:'var(--good)',cd:'var(--serious)',tc:'var(--critical)'};
+function PSG(k,a){ return k==='tong'?a:k==='ok'?a.filter(function(p){return p.st==='Approved';}):k==='tt'?a.filter(function(p){return p.tt;}):k==='cd'?a.filter(function(p){return p.st==='Under Review';}):a.filter(function(p){return p.st==='Rejected'||p.st==='Recalled';}); }
+function sumT(a){ return a.reduce(function(s,p){return s+(p.tien||0);},0); }
+function hanP(p){ return buocP(p)===8?72:24; }
+function ttP(p){ var h=choP(p), han=hanP(p); return h===null?'th':h>han?'qh':h>han*0.75?'sap':'th'; }
+var PDT=[['th','Trong hạn'],['sap','Sắp quá hạn'],['qh','Quá hạn']], PDC={th:'var(--good)',sap:'var(--warning)',qh:'var(--critical)'};
+
 function renderTT(){
-  var box=document.getElementById('tt'); V=D.v2; if(!V){ box.innerHTML='<div class="empty">Chưa có dữ liệu.</div>'; return; } NOW=D.capNhatLuc||Date.now();
-  var K=kyOf(PF), q=PF.q.toLowerCase();
-  var pool=V.chi.filter(ttLoc), P=pool.filter(function(p){return K.in(p.c);}), PT=pool.filter(function(p){return K.truoc(p.c);});
-  var sum=function(a){return a.reduce(function(s,p){return s+p.tien;},0);}, by=function(st){return function(p){return p.st===st;};};
-  var ok=P.filter(by('Approved')), okT=PT.filter(by('Approved')), paid=P.filter(function(p){return p.tt;}), rj=P.filter(function(p){return p.st==='Rejected'||p.st==='Recalled';});
-  var ur=pool.filter(by('Under Review')).sort(function(a,b){return a.c-b.c;}), xin=P.filter(function(p){return p.st!=='Recalled';});
-  var dX=medA(P.map(function(p){ var t=theOf(p.the); return t&&p.c>=t.c?(p.c-t.c)/DAY:null; }).filter(function(x){return x!==null;}));
-  var dm=(K.k&&!PF.mien&&!PF.gd&&!PF.nb)?(D.dinhMuc||{})[K.k%100]:null;
+  var box=document.getElementById('tt'); V=D.v2; if(!V){ box.innerHTML='<div class="empty">Chưa có dữ liệu.</div>'; return; } NOW=D.capNhatLuc||Date.now(); if(!V._prep){ prepV(); V._prep=1; }
+  var K=kyOf(PF); PF._K=K;
+  var all=V.chi, P=all.filter(function(p){return pLoc(p);}), PT=all.filter(function(p){return pLoc(p,true)&&K.truoc(p.c);}), base=all.filter(function(p){return pLoc(p,true);});
+  var batDo=null; all.forEach(function(p){ var mc=p.mc||{}; ['3','4','5','6','7','8','9','x'].forEach(function(k){ if(mc[k]&&(!batDo||mc[k]<batDo)) batDo=mc[k]; }); });
+  var batTxt=batDo?dstr(batDo):'lần cập nhật tới';
+  // ---- bộ lọc ----
+  function sel(id,lab,list,all2){ return '<label>'+lab+'<select data-t="'+id+'">'+(Array.isArray(list[0])?'<option value="">'+(all2||'Tất cả')+'</option>'+list.map(function(o){return '<option value="'+esc(o[0])+'"'+(PF[id]===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>';}).join(''):opts(list,PF[id],all2||'Tất cả'))+'</select></label>'; }
+  var p1=all.filter(function(p){return (!PF.mien||mienOf(p.g)===PF.mien)&&(!PF.gd||p.g===PF.gd);});
+  var ngs=uniq([].concat.apply([],all.filter(function(p){return p.st==='Under Review';}).map(function(p){return String(p.ng||'').split(',').map(function(x){return x.trim();});})));
   var s='<div class="filters">'+rangeBar(PF,K)+
-    '<label>Miền<select data-t="mien">'+opts(uniq(Object.keys(V.mien||{}).map(function(g){return V.mien[g];})),PF.mien,'Tất cả')+'</select></label>'+
-    '<label>GĐKV<select data-t="gd">'+opts(uniq(V.chi.filter(function(p){return !PF.mien||mienOf(p.g)===PF.mien;}).map(function(p){return p.g;})),PF.gd,'Tất cả')+'</select></label>'+
-    '<label>Người xử lý<select data-t="nb"><option value="">Tất cả</option><option value="1"'+(PF.nb==='1'?' selected':'')+'>Nội bộ (Phúc, Tuấn Anh)</option><option value="2"'+(PF.nb==='2'?' selected':'')+'>Thợ ngoài</option></select></label>'+
-    ((PF.mien||PF.gd||PF.nb||PF.tu||PF.den||PF.st||PF.q)?'<button class="lnk" id="tClr">Bỏ lọc</button>':'')+'</div>';
-  s+=sec(1,'Thanh toán – phiếu xin chi CSVC ngày '+K.ten,'Tính theo ngày xin chi. Nguồn: Base Chi phí vận hành, loại "CP CSVC". So sánh với '+K.tenTruoc+'.');
+    sel('mien','Miền',uniq(Object.keys(V.mien||{}).map(function(g){return V.mien[g];})))+
+    sel('gd','GĐKV',uniq(all.filter(function(p){return !PF.mien||mienOf(p.g)===PF.mien;}).map(function(p){return p.g;})))+
+    sel('salon','Salon',uniq(p1.map(function(p){return p.s;})))+sel('sm','SM',uniq(p1.map(function(p){return p.sm;})))+
+    sel('st','Trạng thái',['Đã duyệt','Chờ duyệt','Từ chối','Thu hồi'])+
+    sel('cap','Cấp duyệt tiếp theo',[2,3,4,5,6,7].map(function(k){return [PB[k].cap,PB[k].cap+' – '+PB[k].ai];}).concat([['Kế toán','Đã duyệt – chờ kế toán thanh toán']]))+
+    sel('ng','Người duyệt tiếp theo',ngs)+
+    '<label>Mã phiếu CSVC<input data-t="q" value="'+esc(PF.q)+'" placeholder="Gõ mã thẻ…"></label>'+
+    sel('ttt','Trạng thái thanh toán',['Đã thanh toán','Chờ thanh toán','Không thanh toán'])+
+    sel('pb','Thời gian phân bổ',[1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){return [String(m),'Tháng '+m];}))+
+    sel('vat','VAT',[['1','Có VAT'],['0','Không VAT']])+
+    sel('nb','Nội bộ / thợ ngoài',[['1','Nội bộ (Phúc, Tuấn Anh)'],['2','Thợ ngoài']])+
+    (Object.keys(P0).some(function(k){return k!=='ky'&&PF[k];})||PF.ky!=='30n'?'<button class="lnk" id="tClr">Bỏ lọc</button>':'')+'</div>';
+
+  // ---- 1. phễu thanh toán ----
+  var ok=P.filter(function(p){return p.st==='Approved';}), okT=PT.filter(function(p){return p.st==='Approved';}), paid=P.filter(function(p){return p.tt;});
+  var ur=P.filter(function(p){return p.st==='Under Review';}), rj=P.filter(function(p){return p.st==='Rejected';}), rc=P.filter(function(p){return p.st==='Recalled';});
+  var tb=function(a,fn){ var h=a.map(fn).filter(function(x){return x!==null;}); return {tb:avgA(h),tv:medA(h),n:h.length}; };
+  var x9=tb(P,function(p){return hTuXin(p,8);}), x9T=tb(PT,function(p){return hTuXin(p,8);}), x8=tb(P,function(p){ var b=(p.mc||{})['8']; return p.c&&b&&b>=p.c?(b-p.c)/HR:null; });
+  var dX=medA(P.map(function(p){ var t=theOf(p.the); return t&&p.c>=t.c?(p.c-t.c)/DAY:null; }).filter(function(x){return x!==null;}));
+  var dm=(K.k&&!PF.mien&&!PF.gd&&!PF.salon&&!PF.sm&&!PF.nb)?(D.dinhMuc||{})[K.k%100]:null, hsL=P.filter(function(p){return (p.hs||[]).length;});
+  var choAll=ur.map(choP).filter(function(x){return x!==null;});
+  s+=sec(1,'Phễu thanh toán theo quy trình – phiếu xin '+K.ten,'Phiếu xin chi loại "CP CSVC" trong kỳ (theo ngày xin), xếp theo cấp duyệt hiện tại. Một cấp bất kỳ từ chối → SM lên lại phiếu mới. Base không lưu giờ duyệt từng cấp nên báo cáo tự ghi mốc mỗi lần cập nhật (2 tiếng/lần), bắt đầu từ <b>'+batTxt+'</b>. Bấm vào từng bước để xem danh sách phiếu.');
   s+='<div class="kpis">'+
-    kpi('💰 Chi đã duyệt', money(sum(ok)), nf.format(ok.length)+' phiếu · '+K.tenTruoc+': '+money(sum(okT))+(dm?'<div class="bar"><i style="width:'+Math.min(100,pc(sum(ok),dm))+'%;background:'+(sum(ok)>dm?'var(--critical)':'var(--series-1)')+'"></i></div>'+pcs(sum(ok),dm)+' mục tiêu tháng '+money(dm):''),'hero')+
-    kpi('Phiếu xin chi', f(xin.length), 'đề xuất '+money(sum(xin))+' đ')+
-    kpi('Đã thanh toán', money(sum(paid)), nf.format(paid.length)+' phiếu')+
-    kpi('Đang chờ duyệt (hiện tại)', f(ur.length), money(sum(ur))+' đ'+(ur.length?' · lâu nhất '+Math.floor((NOW-ur[0].c)/DAY)+' ngày':''))+
-    kpi('Từ chối / thu hồi', f(rj.length), money(sum(rj))+' đ · '+pcs(rj.length,P.length)+' số phiếu')+
-    kpi('Lên thẻ → xin chi', dX===null?'–':nf.format(r1(dX))+' ngày', 'trung vị, phiếu có mã thẻ')+'</div>';
-  // phễu + nhánh
-  var nh=[['Người xử lý','Phiếu xin','Đề xuất (đ)','Phiếu duyệt','Đã duyệt (đ)','TB / phiếu duyệt (đ)','% tiền duyệt']];
-  [1,2].forEach(function(k){ var a=xin.filter(function(p){return p.nb===k;}), o=a.filter(by('Approved'));
-    nh.push([NB[k],a.length,sum(a),o.length,sum(o),o.length?Math.round(sum(o)/o.length):0,pcs(sum(o),sum(ok))]); });
-  s+=sec(2,'Phễu thanh toán','Phiếu xin chi → được duyệt → đã thanh toán. Nội bộ = diễn giải phiếu có tên Phúc hoặc Tuấn Anh; còn lại là thợ ngoài.');
-  s+='<div class="grid2"><div class="card"><h3>Phễu thanh toán</h3><div class="chart" id="fTT"></div><div class="mini"><span>Tỷ lệ duyệt theo tiền: <b>'+pcs(sum(ok),sum(xin))+'</b></span><span class="muted">Base chi phí chưa có ngày duyệt / ngày trả tiền nên chưa đo được thời gian từng khâu</span></div></div>'+
-    '<div class="card"><h3>Nội bộ / thợ ngoài</h3>'+table(nh,{money:[2,4,5]})+'<div class="legend" style="margin-top:12px"><span><b style="background:var(--series-1)"></b>Nội bộ</span><span><b style="background:var(--series-2)"></b>Thợ ngoài</span></div><div class="chart" id="t1"></div><div class="note">Chi đã duyệt 12 tháng (theo ngày xin, không theo khoảng ngày)</div></div></div>';
-  // GĐKV
-  var gds=uniq(P.map(function(p){return p.g;})), tg=[['Miền','GĐKV','Phiếu xin','Đề xuất (đ)','Đã duyệt (đ)','Nội bộ (đ)','Thợ ngoài (đ)','Từ chối (đ)']];
-  gds.forEach(function(g){ var a=xin.filter(function(p){return p.g===g;}), o=a.filter(by('Approved'));
-    tg.push([mienOf(g),g,a.length,sum(a),sum(o),sum(o.filter(function(p){return p.nb===1;})),sum(o.filter(function(p){return p.nb===2;})),sum(a.filter(by('Rejected')))]); });
-  tg=[tg[0]].concat(tg.slice(1).sort(function(a,b){return b[4]-a[4];}));
-  s+=sec(3,'Chi tiết');
-  s+='<div class="card"><h3>Theo GĐKV</h3>'+table(tg,{money:[3,4,5,6,7]})+'</div>';
-  s+='<div class="card"><h3>Phiếu đang chờ duyệt ('+nf.format(ur.length)+')</h3><div class="note">Hiện tại, chờ lâu nhất lên đầu</div>'+table([['Mã phiếu chi','Ngày xin','Số ngày chờ','Salon','GĐKV','Người xử lý','Số tiền (đ)','Cấp duyệt tiếp theo','Người duyệt tiếp theo','Diễn giải']].concat(ur.map(function(p){return [p.m,dstr(p.c),Math.floor((NOW-p.c)/DAY),p.s,p.g,NBn[p.nb],p.tien,p.cap,p.ng,p.dg];})),{money:[6],max:420})+'</div>';
-  s+='<div class="card"><h3>Danh sách phiếu xin chi trong kỳ</h3><div class="bt-f">'+
-    '<label>Trạng thái<select data-t="st">'+opts(['Đã duyệt','Chờ duyệt','Từ chối','Thu hồi'],PF.st,'Tất cả')+'</select></label>'+
-    '<label>Tìm kiếm<input data-t="q" value="'+esc(PF.q)+'" placeholder="Mã phiếu, salon, diễn giải…"></label></div>'+
-    '<div class="tools" style="align-items:center"><button class="btn2 pri" id="ttX">⬇ Xuất Excel</button><span class="note" id="ttN" style="margin:0"></span></div><div id="ttList"></div></div>';
-  box.innerHTML=s;
-  funnel(document.getElementById('fTT'),[{ten:'Phiếu xin chi',v:xin.length,phu:money(sum(xin))},{ten:'Được duyệt',v:ok.length,phu:money(sum(ok))},{ten:'Đã thanh toán',v:paid.length,phu:money(sum(paid))}].map(function(x){x.mau=col('--series-2');return x;}));
-  var ms=[]; for(var i=11;i>=0;i--){ var d=vnD(NOW); var y=d.getUTCFullYear(), m=d.getUTCMonth()+1-i; while(m<1){m+=12;y--;} ms.push(y*100+m); }
-  barChart(document.getElementById('t1'),ms.map(function(k){return 'T'+(k%100);}),[1,2].map(function(k){ return {name:NBn[k],color:col(k===1?'--series-1':'--series-2'),values:ms.map(function(mk){ return sum(pool.filter(function(p){return p.nb===k&&p.st==='Approved'&&ymOf(p.c)===mk;})); })}; }),
-    {fmt:function(x){return money(x);},tipFmt:function(x){return typeof x==='number'?nf.format(x)+' đ':'–';},label:'Chi đã duyệt theo tháng, nội bộ và thợ ngoài'});
-  function rows(){ return P.filter(function(p){ return (!PF.st||stOf(p)===PF.st)&&(!q||[p.m,p.s,p.g,p.dg,p.the].join(' ').toLowerCase().indexOf(q)>=0); }).sort(function(a,b){return b.c-a.c;}); }
-  function ve(){ q=PF.q.toLowerCase(); var a=rows(), show=a.slice(0,PN);
-    document.getElementById('ttN').textContent=nf.format(a.length)+' phiếu · '+money(sum(a))+' đ'+(a.length>PN?' · đang hiện '+nf.format(PN)+' dòng đầu':'')+' · mới nhất lên đầu';
-    var L=document.getElementById('ttList');
-    L.innerHTML=table([TCOL.map(function(c){return c[1];})].concat(show.map(function(p){ return TCOL.map(function(c){ return tval(p,c[0]); }); })),{max:640,money:[7]})+(a.length>PN?'<div style="text-align:center;margin-top:8px"><button class="btn2" id="ttM">Xem thêm 200 dòng</button></div>':'');
-    var mb=document.getElementById('ttM'); if(mb)mb.onclick=function(){ PN+=200; ve(); };
-    // mã thẻ → mở thẻ trên Lark
-    L.querySelectorAll('tbody tr').forEach(function(tr,i){ var t=theOf(show[i].the), td=tr.children[8]; if(t&&td) td.innerHTML='<a href="'+linkThe(t)+'" target="_blank" rel="noopener">'+esc(t.m)+'</a>'; });
+    kpi('⏱ Xin chi → thanh toán (TB)', (x9.tb===null?'–':nf.format(r1(x9.tb))+' <span style="font-size:15px;font-weight:600">giờ</span>'), (x9.n?ngay(x9.tb)+' · trung vị '+gio(x9.tv)+' · '+nf.format(x9.n)+' phiếu<br>'+K.tenTruoc+': '+gio(x9T.tb)+' '+delta(x9.tb,x9T.tb,true):'chưa đo được – báo cáo ghi mốc từ '+batTxt),'hero')+
+    kpi('Xin chi → duyệt xong (TB)', gio(x8.tb), x8.n?ngay(x8.tb)+' · '+nf.format(x8.n)+' phiếu đo được':'ghi mốc từ '+batTxt)+
+    kpi('💰 Chi đã duyệt', money(sumT(ok)), nf.format(ok.length)+' phiếu · '+K.tenTruoc+': '+money(sumT(okT))+(dm?'<div class="bar"><i style="width:'+Math.min(100,pc(sumT(ok),dm))+'%;background:'+(sumT(ok)>dm?'var(--critical)':'var(--series-1)')+'"></i></div>'+pcs(sumT(ok),dm)+' định mức tháng '+money(dm):''))+
+    kpi('Đang chờ duyệt', f(ur.length), money(sumT(ur))+' đ'+(choAll.length?' · lâu nhất '+gio(Math.max.apply(null,choAll)):''))+
+    kpi('Tỷ lệ duyệt', pcs(ok.length,P.length-rc.length), 'từ chối '+nf.format(rj.length)+' · thu hồi '+nf.format(rc.length))+
+    kpi('Hồ sơ chưa chuẩn', f(hsL.length), pcs(hsL.length,P.length)+' số phiếu · lên thẻ → xin chi trung vị '+(dX===null?'–':nf.format(r1(dX))+' ngày'))+'</div>';
+  // tổng quát theo GĐKV
+  var OVr=[{g:'',ten:'Tổng quát',a:P}].concat(uniq(P.map(function(p){return p.g;})).map(function(g){return {g:g,ten:g,a:P.filter(function(p){return p.g===g;})};}).sort(function(x,y){return y.a.length-x.a.length;}));
+  function oBtn(st,inner,cls,sty,tt){ return '<button data-st="'+esc(st)+'" class="'+cls+(PSEL.st===st?' on':'')+'"'+(sty?' style="'+sty+'"':'')+(tt?' title="'+esc(tt)+'"':'')+'>'+inner+'</button>'; }
+  s+='<div class="card"><h3>Tổng quát phiếu xin '+K.ten+'</h3><div class="note">Mỗi dòng 1 thanh, theo bộ lọc đang chọn. Trên mỗi màu: số phiếu · % so với tổng · số tiền. Bấm vào màu để xem danh sách phiếu.</div>'+
+    '<div class="ovleg">'+PSEG.map(function(k){return '<span><i style="background:'+PSC[k]+'"></i>'+PSN[k]+'</span>';}).join('')+'</div>'+
+    '<div class="sb">'+OVr.map(function(r,ri){ var T=r.a.length, cd=PSG('cd',r.a).length;
+      return '<div class="sbr'+(ri?'':' sbt')+'"><div class="ovn"><b>'+esc(r.ten)+'</b>'+(r.g?'<span>'+esc(mienOf(r.g)||'')+'</span>':'')+(cd?oBtn('tq|cd|'+r.g,'còn '+nf.format(cd)+' phiếu chờ duyệt','sbc'):'')+'</div>'+
+        '<div class="sbb">'+(T?PSEG.map(function(k){ var x=PSG(k,r.a), n=x.length; if(!n) return '';
+          return oBtn('tq|'+k+'|'+r.g,'<b>'+nf.format(n)+'</b>'+(k==='tong'?'':' · '+pcs(n,T))+' · '+money(sumT(x)),'seg','flex:'+n+';background:'+PSC[k],PSN[k]+': '+n+' phiếu'+(k==='tong'?'':' ('+pcs(n,T)+')')+' · '+nf.format(sumT(x))+' đ'); }).join(''):'<span class="tgn">không có phiếu</span>')+'</div></div>'; }).join('')+'</div></div>';
+  // phễu 8 bước
+  function tgDong(lb,x){ return '<div class="tgr"><b>'+(x.n?gio(x.tb):'–')+'</b><span>'+lb+'</span></div>'+(x.n?'<div class="tgn">trung vị '+gio(x.tv)+' · '+nf.format(x.n)+' phiếu</div>':'<div class="tgn">chưa đo được (ghi từ '+batTxt+')</div>'); }
+  function choDong(a){ var h=a.map(choP).filter(function(x){return x!==null;}); return a.length?'<div class="tgn">đã chờ TB '+gio(avgA(h))+' · lâu nhất '+gio(h.length?Math.max.apply(null,h):null)+'</div>':''; }
+  var B=[];
+  for(var si=1;si<=8;si++){ (function(st){
+    var qua=P.filter(function(p){return daQua(p,st);}), dang=st===1?[]:P.filter(function(p){return dangO(p,st);});
+    var b={k:String(st),ten:PB[st].ten,ai:PB[st].ai,qua:qua,dang:dang,dangTen:st===1?'':st===8?'Đã duyệt – chờ thanh toán':'Đang chờ '+PB[st].cap};
+    if(st===1){ b.them='Từ chối <b>'+nf.format(rj.length)+'</b> · Thu hồi <b>'+nf.format(rc.length)+'</b> → SM lên lại'; b.tA='<div class="tgn">mốc gốc: ngày xin</div>'; b.tB=''; }
+    else { b.them=esc(PB[st].ai); b.tA=tgDong(st===8?'Duyệt xong → thanh toán':'Thời gian ở '+PB[st].cap,tb(P,function(p){return hBuoc(p,st);})); b.tB=tgDong(st===8?'Xin chi → thanh toán':'Xin chi → qua '+PB[st].cap,tb(P,function(p){return hTuXin(p,st);})); }
+    b.tien='<div class="tgr"><b>'+money(sumT(qua))+'</b><span>đã qua bước</span></div>'+(dang.length?'<div class="tgn">đang ở bước: '+money(sumT(dang))+' đ</div>':'');
+    B.push(b); })(si); }
+  var mx=Math.max(P.length,1);
+  s+='<div class="grid2" style="grid-template-columns:1fr"><div class="card"><h3>Phễu thanh toán</h3><div class="note">Số trên thanh = số phiếu đã qua bước · % so với bước trước. Phiếu đã duyệt (Approved) tính là đã qua cả 6 cấp, kể cả cấp không phải duyệt. Bấm vào một dòng để xem danh sách phiếu.</div>'+
+    '<div class="fn"><div class="fh"><span>Bước</span><span></span><span>Đang ở bước này</span><span>Thời gian ở bước này</span><span>Thời gian từ lúc xin</span><span>Số tiền</span></div>'+B.map(function(b,i){
+    var w=Math.max(b.qua.length/mx*100,4);
+    return '<div class="fr'+(PSEL.k===b.k&&!PSEL.st?' on':'')+'" data-k="'+b.k+'"><div class="fl"><b>'+b.ten+'</b>'+(b.them?'<span>'+b.them+'</span>':'')+'</div>'+
+      '<div class="fb"><i style="width:'+w+'%;opacity:'+(1-i*0.08)+'">'+nf.format(b.qua.length)+(i?' · '+pcs(b.qua.length,B[i-1].qua.length):'')+'</i></div>'+
+      '<div class="fd">'+(b.dangTen?'<button class="dang" data-m="dang"><span>'+b.dangTen+'</span><b>'+nf.format(b.dang.length)+'</b></button>'+choDong(b.dang):'<span class="tgn"></span>')+'</div>'+
+      '<div class="ft">'+(b.tA||'<span class="tgn">–</span>')+'</div><div class="ft">'+(b.tB||'<span class="tgn">–</span>')+'</div><div class="ft">'+b.tien+'</div></div>'; }).join('')+
+    '<div class="fr ftot"><div class="fl"><b>Tổng thời gian cả phễu</b><span>SM xin chi → thanh toán</span></div><div class="fb"><span class="tot">'+(x9.n?nf.format(r1(x9.tb))+' giờ <small>'+ngay(x9.tb)+'</small>':'–')+'</span></div>'+
+      '<div class="ft"><div class="tgn">'+(x9.n?'trung vị '+gio(x9.tv)+' · '+nf.format(x9.n)+' phiếu đo được':'chưa có phiếu đo đủ từ xin đến thanh toán')+'</div></div>'+
+      '<div class="ft"><div class="tgr"><b>'+gio(x8.tb)+'</b><span>xin chi → duyệt xong</span></div></div><div class="ft"><div class="tgr"><b>'+gio(avgA(choAll))+'</b><span>phiếu đang chờ đã chờ TB</span></div></div>'+
+      '<div class="ft"><div class="tgr"><b>'+money(sumT(paid))+'</b><span>đã thanh toán · '+nf.format(paid.length)+' phiếu</span></div></div></div></div></div></div>';
+  s+='<div class="card" id="plsBox"><div class="chips" id="plsChips"></div><div class="tools" style="align-items:center"><input id="plsQ" placeholder="Tìm mã phiếu, mã thẻ, salon, SM, diễn giải…"><button class="btn2 pri" id="plsX">⬇ Xuất Excel</button></div><div class="note" id="plsN"></div><div id="plsList"></div></div>';
+  // nội bộ / thợ ngoài (giữ như cũ)
+  var xin=P.filter(function(p){return p.st!=='Recalled';}), nh=[['Người xử lý','Phiếu xin','Đề xuất (đ)','Phiếu duyệt','Đã duyệt (đ)','TB / phiếu duyệt (đ)','% tiền duyệt']];
+  [1,2].forEach(function(k){ var a=xin.filter(function(p){return p.nb===k;}), o=a.filter(function(p){return p.st==='Approved';}); nh.push([NB[k],a.length,sumT(a),o.length,sumT(o),o.length?Math.round(sumT(o)/o.length):0,pcs(sumT(o),sumT(ok))]); });
+  s+='<div class="card"><h3>Nội bộ / thợ ngoài</h3><div class="note">Nội bộ = diễn giải phiếu có tên Phúc hoặc Tuấn Anh; còn lại là thợ ngoài.</div>'+table(nh,{money:[2,4,5]})+'<div class="legend" style="margin-top:12px"><span><b style="background:var(--series-1)"></b>Nội bộ</span><span><b style="background:var(--series-2)"></b>Thợ ngoài</span></div><div class="chart" id="t1"></div><div class="note">Chi đã duyệt 12 tháng theo ngày xin, theo bộ lọc phía trên (trừ kỳ)</div></div>';
+
+  // ---- 2. điều phối duyệt chi ----
+  var moAll=base.filter(function(p){ var b=buocP(p); return b>=2&&!(b===8&&p.tt)&&p.ttt!=='Không thanh toán'; });
+  moAll.forEach(function(p){ p._tt=ttP(p); });
+  s+=sec(2,'Điều phối duyệt chi – phiếu đang chờ','Phiếu chưa thanh toán tại thời điểm này (không theo kỳ, theo bộ lọc phía trên). Hạn theo nguyên tắc: mỗi cấp duyệt ≤ 24 giờ, đã duyệt → thanh toán ≤ 3 ngày; quá 48 giờ ở 1 cấp thì báo anh Cường. Thời gian chờ tính từ lúc phiếu vào cấp hiện tại (báo cáo ghi từ '+batTxt+'); phiếu chưa có mốc thì tính từ lúc xin (*).');
+  function pdBox(lab,k,a,cls){ return '<div class="dpb '+(cls||'')+'"><h3><span>'+lab+'</span><b>'+nf.format(a.length)+'</b></h3><div class="note" style="margin:-4px 0 6px">'+money(sumT(a))+' đ</div><div class="dpr">'+PDT.map(function(x){ var n=a.filter(function(p){return p._tt===x[0];}).length;
+      return '<button data-k="'+k+'" data-tt="'+x[0]+'" class="'+(PD.k===k&&PD.tt===x[0]?'on':'')+'"><span><i style="background:'+PDC[x[0]]+'"></i>'+x[1]+'</span><b>'+nf.format(n)+'</b></button>'; }).join('')+'</div></div>'; }
+  s+='<div class="dpbs">'+pdBox('Tất cả','',moAll,'dp-all')+[2,3,4,5,6,7,8].map(function(k){ var a=moAll.filter(function(p){return buocP(p)===k;}); return a.length?pdBox(PB[k].cap+' · '+esc(PB[k].ai),String(k),a):''; }).join('')+'</div>';
+  s+='<div class="filters dpfl"><label>Sắp xếp<select id="pdSx">'+[['cho','Chờ lâu nhất trước'],['tien','Số tiền cao nhất trước'],['moi','Mới xin nhất trước'],['hs','Hồ sơ chưa chuẩn trước']].map(function(o){return '<option value="'+o[0]+'"'+(PD.sx===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
+    '<label>Tìm<input id="pdQ" value="'+esc(PD.q)+'" placeholder="Mã phiếu, mã thẻ, salon, SM…"></label>'+(PD.k||PD.tt||PD.q?'<button class="lnk" id="pdClr">Bỏ chọn</button>':'')+'</div>';
+  s+='<div class="card"><div class="note" id="pdN"></div><div id="pdList"></div></div>';
+
+  // ---- 3. phân tích ----
+  s+=sec(3,'Phân tích','Theo tháng phân bổ chi phí ("Chi phí của tháng" trên phiếu), theo bộ lọc phía trên (trừ kỳ và tháng phân bổ). Bảng bên dưới tính trên phiếu xin trong kỳ.');
+  s+='<div class="grid2"><div class="card"><h3>Ngân sách CP CSVC theo tháng (đ)</h3><div class="legend"><span><b style="background:var(--series-1)"></b>Đã duyệt</span><span><b style="background:var(--serious)"></b>Đang chờ duyệt</span>'+(Object.keys(D.dinhMuc||{}).length?'<span><b class="tick"></b>Định mức</span>':'')+'</div><div class="chart" id="pc1"></div></div>'+
+    '<div class="card"><h3>Tình trạng thanh toán theo tháng (số phiếu)</h3><div class="legend"><span><b style="background:var(--good)"></b>Đã thanh toán</span><span><b style="background:var(--series-1)"></b>Đã duyệt – chờ thanh toán</span><span><b style="background:var(--serious)"></b>Đang chờ duyệt</span><span><b style="background:var(--critical)"></b>Từ chối / thu hồi</span></div><div class="chart" id="pc2"></div></div></div>';
+  function dongP(a){ var o=PSG('ok',a), c=PSG('cd',a), x=PSG('tc',a), t=PSG('tt',a), ct=o.filter(function(p){return !p.tt;}), h=a.map(function(p){return hTuXin(p,8);}).filter(function(v){return v!==null;});
+    return [a.length,sumT(a),o.length,sumT(o),c.length,sumT(c),x.length,sumT(t),sumT(ct),pc(o.length,a.length-a.filter(function(p){return p.st==='Recalled';}).length),a.filter(function(p){return (p.hs||[]).length;}).length,r1(avgA(h))]; }
+  function bangP(key,lab,withMien,getK){
+    var hd=[].concat(withMien?['Miền']:[],[lab,'Phiếu xin','Đề xuất (đ)','Phiếu đã duyệt','Đã duyệt (đ)','Phiếu chờ duyệt','Chờ duyệt (đ)','Từ chối / thu hồi','Đã thanh toán (đ)','Chờ thanh toán (đ)','% duyệt','Hồ sơ chưa chuẩn','Xin → thanh toán TB (giờ)']);
+    var ks=uniq(P.map(getK)).concat(P.some(function(p){return !getK(p);})?['']:[]);
+    var rows=ks.map(function(k){ var a=P.filter(function(p){return (getK(p)||'')===k;}); return [].concat(withMien?[mienOf(k)||'–']:[],[k||'(chưa rõ)'],dongP(a)); });
+    var ci=(withMien?2:1)+4; rows.sort(function(x,y){ return (y[ci]-x[ci])||(y[ci-1]-x[ci-1]); });
+    return [hd,[].concat(withMien?['']:[],['Tổng'],dongP(P))].concat(rows);
   }
-  ve();
+  var tot=function(i){return i===0?'rtot':'';};
+  s+='<div class="card"><h3>Theo GĐKV – phiếu xin '+K.ten+'</h3><div class="note">Sắp theo số phiếu đang chờ duyệt, rồi số tiền đã duyệt.</div>'+table(bangP('g','GĐKV',true,function(p){return p.g;}),{money:[3,5,7,9,10],rowCls:tot})+'</div>';
+  s+='<div class="card"><h3>Theo nhóm thiết bị – phiếu xin '+K.ten+'</h3><div class="note">Nhóm thiết bị lấy từ thẻ CSVC theo "Mã phiếu CSVC"; phiếu không khớp thẻ nằm ở dòng "(chưa rõ)".</div>'+table(bangP('n','Nhóm thiết bị',false,function(p){ var t=theOf(p.the); return t?t.n:''; }),{money:[2,4,6,8,9],rowCls:tot,max:460})+'</div>';
+
+  // ---- 4. chất lượng dữ liệu ----
+  var dem=function(c){ return P.filter(function(p){return (p.hs||[]).some(function(x){return x.split(':')[0]===c;});}).length; };
+  s+=sec(4,'Chất lượng dữ liệu','Hồ sơ chưa chuẩn theo yêu cầu khi SM lên phiếu – cấp duyệt nên từ chối để SM điền lại. Tính trên phiếu xin trong kỳ.');
+  s+='<div class="card"><ul class="dq">'+
+    '<li><b>'+nf.format(dem('the0'))+'</b> phiếu không điền <b>Mã phiếu CSVC</b>, <b>'+nf.format(dem('the1'))+'</b> phiếu điền mã không khớp thẻ báo sự cố nào → không nối được với thẻ, phễu sửa chữa không biết thẻ đã xin chi.</li>'+
+    '<li><b>'+nf.format(dem('dg'))+'</b> phiếu <b>Diễn giải chi tiết</b> thiếu mục theo mẫu (nguyên nhân · phương án · giá vật tư · giá nhân công · tổng tiền · thông tin thợ).</li>'+
+    '<li><b>'+nf.format(dem('lech'))+'</b> phiếu có "Tổng tiền" trong diễn giải khác <b>Số tiền tạm ứng</b> (lệch &gt; 1.000 đ).</li>'+
+    '<li>Cột <b>VAT</b> mới có <b>'+nf.format(all.filter(function(p){return p.vat;}).length)+'</b>/'+nf.format(all.length)+' phiếu được ghi "Có VAT" → bộ lọc VAT chỉ đúng khi trường này được điền đều.</li>'+
+    '<li>Base không lưu giờ duyệt của từng cấp và không lưu cấp đã từ chối → báo cáo tự ghi mốc mỗi lần cập nhật từ <b>'+batTxt+'</b> (sai số ≤ 1 tiếng). Phiếu duyệt xong trước mốc này chưa có thời gian từng cấp.</li>'+
+    '<li>Số tiền lấy theo <b>Số tiền tạm ứng</b>; tháng ngân sách lấy theo <b>Chi phí của tháng</b>.</li></ul></div>';
+  box.innerHTML=s;
+
+  // ---- vẽ biểu đồ ----
+  var ms=[]; for(var i=11;i>=0;i--){ var d=vnD(NOW); var y=d.getUTCFullYear(), m=d.getUTCMonth()+1-i; while(m<1){m+=12;y--;} ms.push(y*100+m); }
+  var cats=ms.map(function(k){return 'T'+(k%100);}), pbBase=all.filter(function(p){ var sv=PF.pb; PF.pb=''; var r=pLoc(p,true); PF.pb=sv; return r; });
+  var theoT=ms.map(function(k){ return pbBase.filter(function(p){return p.y*100+p.th===k;}); });
+  var money2={fmt:function(x){return money(x);},tipFmt:function(x){return typeof x==='number'?nf.format(x)+' đ':'–';}};
+  barChart(document.getElementById('pc1'),cats,[{name:'Đã duyệt',color:col('--series-1'),values:theoT.map(function(a){return sumT(PSG('ok',a));})},{name:'Đang chờ duyệt',color:col('--serious'),values:theoT.map(function(a){return sumT(PSG('cd',a));})}],
+    Object.assign({label:'Ngân sách CP CSVC theo tháng',ticks:Object.keys(D.dinhMuc||{}).length?{name:'Định mức',values:ms.map(function(k){ var v=(D.dinhMuc||{})[k%100]; return v?+v:null; })}:null},money2));
+  barChart(document.getElementById('pc2'),cats,[{name:'Đã thanh toán',color:col('--good'),values:theoT.map(function(a){return PSG('tt',a).length;})},{name:'Đã duyệt – chờ thanh toán',color:col('--series-1'),values:theoT.map(function(a){return PSG('ok',a).filter(function(p){return !p.tt;}).length;})},
+    {name:'Đang chờ duyệt',color:col('--serious'),values:theoT.map(function(a){return PSG('cd',a).length;})},{name:'Từ chối / thu hồi',color:col('--critical'),values:theoT.map(function(a){return PSG('tc',a).length;})}],{label:'Tình trạng thanh toán theo tháng'});
+  barChart(document.getElementById('t1'),cats,[1,2].map(function(k){ return {name:NBn[k],color:col(k===1?'--series-1':'--series-2'),values:ms.map(function(mk){ return sumT(base.filter(function(p){return p.nb===k&&p.st==='Approved'&&ymOf(p.c)===mk;})); })}; }),
+    Object.assign({label:'Chi đã duyệt theo tháng, nội bộ và thợ ngoài'},money2));
+
+  // ---- danh sách phiếu theo bước / trạng thái ----
+  var PCOL=['Mã phiếu chi','Trạng thái','Bước hiện tại','Người duyệt tiếp theo','Ngày xin','Salon','GĐKV','SM','Số tiền (đ)','Tháng phân bổ','VAT','Nội bộ / thợ ngoài','Thanh toán','Mã thẻ CSVC','Nhóm thiết bị','Đã chờ ở bước hiện tại (giờ)','Xin → thanh toán (giờ)','Hồ sơ cần sửa','Diễn giải'];
+  function pselA(st){ var p=st.split('|'), g=p.slice(2).join('|'); return PSG(p[1],g?P.filter(function(x){return x.g===g;}):P); }
+  function pselTen(st){ var p=st.split('|'), g=p.slice(2).join('|'); return PSN[p[1]]+' – '+(g||'Tổng quát'); }
+  function plsRows(){ var b=B.filter(function(x){return x.k===PSEL.k;})[0]||B[2], a;
+    if(PSEL.st) a=pselA(PSEL.st); else a=PSEL.mode==='dang'&&b.dangTen?b.dang:b.qua;
+    var q=(document.getElementById('plsQ').value||'').toLowerCase();
+    if(q) a=a.filter(function(p){return [p.m,p.the,p.s,p.g,p.sm,p.dg].join(' ').toLowerCase().indexOf(q)>=0;});
+    return a.slice().sort(function(x,y){ var hx=choP(x), hy=choP(y); if(hx!==null||hy!==null) return (hy||-1)-(hx||-1); return y.c-x.c; }); }
+  function plsVal(p){ var b=buocP(p), t=theOf(p.the); return [p.m,stOf(p),b?(b===8?(p.tt?'Đã thanh toán':'Chờ kế toán thanh toán'):PB[b].cap+' – '+PB[b].ai):'Bị '+stOf(p).toLowerCase()+' → SM lên lại',p.st==='Under Review'?p.ng:'',dtt(p.c),p.s,p.g,p.sm,p.tien,p.th?'Tháng '+p.th+'/'+p.y:'',p.vat?'Có':'',NBn[p.nb],ttOf(p),p.the,t?t.n:'',r1(choP(p)),r1(hTuXin(p,8)),hsTxt(p),p.dg]; }
+  function vePLS(){ var b=B.filter(function(x){return x.k===PSEL.k;})[0]||B[2];
+    document.getElementById('plsChips').innerHTML=(PSEL.st?'<button class="on">'+esc(pselTen(PSEL.st))+' ('+nf.format(pselA(PSEL.st).length)+')</button>':
+      (b.dangTen?'<button data-m="dang" class="'+(PSEL.mode==='dang'?'on':'')+'">'+esc(b.ten)+' – '+esc(b.dangTen)+' ('+nf.format(b.dang.length)+')</button>':'')+
+      '<button data-m="qua" class="'+(PSEL.mode==='qua'||!b.dangTen?'on':'')+'">'+esc(b.ten)+' – đã qua bước ('+nf.format(b.qua.length)+')</button>');
+    document.getElementById('plsChips').querySelectorAll('button[data-m]').forEach(function(x){ x.onclick=function(){ PSEL.mode=x.dataset.m; PN=200; vePLS(); }; });
+    var a=plsRows(), show=a.slice(0,PN);
+    document.getElementById('plsN').innerHTML=nf.format(a.length)+' phiếu · '+money(sumT(a))+' đ · phiếu chờ lâu nhất lên đầu · bấm mã phiếu để mở phiếu duyệt, bấm mã thẻ để mở thẻ CSVC trên Lark'+(a.length>PN?' · đang hiện '+nf.format(PN)+' dòng đầu':'');
+    var el2=document.getElementById('plsList');
+    el2.innerHTML=table([PCOL].concat(show.map(plsVal)),{max:560,money:[8],link:function(i){return linkP(show[i])||'#';},rowCls:function(i){return (show[i].hs||[]).length?'r-cam':'';}})+(a.length>PN?'<div style="text-align:center;margin-top:8px"><button class="btn2" id="plsM">Xem thêm 200 dòng</button></div>':'');
+    el2.querySelectorAll('tbody tr').forEach(function(tr,i){ var t=theOf(show[i].the), td=tr.children[13]; if(t&&td) td.innerHTML='<a href="'+linkThe(t)+'" target="_blank" rel="noopener">'+esc(t.m)+'</a>'; });
+    var mb=document.getElementById('plsM'); if(mb) mb.onclick=function(){ PN+=200; vePLS(); }; }
+  function chonP(k,mode,st){ PSEL={k:k||PSEL.k,mode:mode||'dang',st:st||''}; PN=200;
+    box.querySelectorAll('.fr[data-k]').forEach(function(x){x.classList.toggle('on',!PSEL.st&&x.dataset.k===PSEL.k);});
+    box.querySelectorAll('.sb button').forEach(function(x){x.classList.toggle('on',x.dataset.st===PSEL.st);});
+    vePLS(); document.getElementById('plsBox').scrollIntoView({behavior:'smooth',block:'start'}); }
+  box.querySelectorAll('.fr[data-k]').forEach(function(x){ x.onclick=function(e){ var m=e.target.closest('[data-m]'); var b=B.filter(function(y){return y.k===x.dataset.k;})[0]; chonP(x.dataset.k,m?m.dataset.m:(b.dangTen?'dang':'qua')); }; });
+  box.querySelectorAll('.sb button').forEach(function(x){ x.onclick=function(){ chonP(null,null,PSEL.st===x.dataset.st?'':x.dataset.st); }; });
+  document.getElementById('plsQ').oninput=function(){ PN=200; vePLS(); };
+  document.getElementById('plsX').onclick=function(){ csvTai('phieu-xin-chi-csvc-theo-buoc.csv',PCOL,plsRows().map(plsVal)); };
+  vePLS();
+
+  // ---- thẻ điều phối duyệt chi ----
+  function pdRows(){ var q=PD.q.toLowerCase(), S={cho:function(x,y){return (choP(y)||0)-(choP(x)||0);},tien:function(x,y){return y.tien-x.tien;},moi:function(x,y){return y.c-x.c;},hs:function(x,y){return (y.hs||[]).length-(x.hs||[]).length||(choP(y)||0)-(choP(x)||0);}};
+    return moAll.filter(function(p){ return (!PD.k||String(buocP(p))===PD.k)&&(!PD.tt||p._tt===PD.tt)&&(!q||[p.m,p.the,p.s,p.g,p.sm,p.dg].join(' ').toLowerCase().indexOf(q)>=0); }).sort(S[PD.sx]||S.cho); }
+  function pdTile(p,i){ var b=buocP(p), h=choP(p), han=hanP(p), t=theOf(p.the), co=!!vaoHT(p), hs=hsTxt(p), lp=linkP(p);
+    var mau=p._tt==='qh'?'do':p._tt==='sap'?'cam':'xanh';
+    return '<div class="dpt dp-'+mau+'"><div class="dpg">'+
+      '<div>'+(lp?'<a class="dpm" href="'+lp+'" target="_blank" rel="noopener">#'+esc(p.m)+'</a>':'<b class="dpm">#'+esc(p.m)+'</b>')+'</div><div><b>'+esc(p.s||'–')+'</b></div><div>💰 <b>'+nf.format(p.tien)+' đ</b>'+(p.vat?' · có VAT':'')+' · '+NBn[p.nb]+'</div><div class="dps">STT '+(i+1)+'</div>'+
+      '<div>📅 Xin '+dtt(p.c)+'</div><div>👤 GĐKV '+esc(p.g||'–')+' · SM '+esc(p.sm||'–')+'</div><div>⏳ '+(b===8?'Đã duyệt – chờ kế toán thanh toán':esc(PB[b].cap+' · '+(p.ng||PB[b].ai)))+'</div>'+
+      '<div><span class="dpbad" style="background:'+PDC[p._tt]+'">'+(h===null?'–':(h>han?'trễ ':'đã chờ ')+gio(h)+(co?'':' *'))+'</span></div>'+
+      '<div>🔗 '+(t?'Thẻ <a href="'+linkThe(t)+'" target="_blank" rel="noopener">'+esc(t.m)+'</a> · '+esc(t.n||''):(p.the?'Mã thẻ '+esc(p.the)+' (không khớp)':'Chưa có mã thẻ'))+'</div><div>🗓 Phân bổ tháng '+(p.th||'–')+'</div><div>Hạn '+(b===8?'3 ngày':'24 giờ / cấp')+'</div><div></div>'+
+      '<div class="dpw">📝 '+esc(String(p.dg||'').slice(0,240))+'</div>'+
+      (hs?'<div class="dpw dpx">⚠ Hồ sơ chưa chuẩn: '+esc(hs)+' → cấp đang duyệt nên từ chối để SM điền lại</div>':'')+
+      (b<8&&h!==null&&h>48?'<div class="dpw dpx">⚠ Quá 48 giờ ở 1 cấp – báo anh Cường</div>':'')+'</div></div>'; }
+  function vePD(){ var a=pdRows(), show=a.slice(0,PDN);
+    document.getElementById('pdN').innerHTML=nf.format(a.length)+' phiếu · '+money(sumT(a))+' đ · bấm mã phiếu để mở phiếu duyệt trên Lark · * = chưa có mốc vào cấp, tính từ lúc xin'+(a.length>PDN?' · đang hiện '+PDN+' phiếu đầu':'');
+    document.getElementById('pdList').innerHTML=(show.length?show.map(pdTile).join(''):'<div class="empty">Không có phiếu</div>')+(a.length>PDN?'<div style="text-align:center;margin-top:8px"><button class="btn2" id="pdM">Xem thêm 60 phiếu</button></div>':'');
+    var mb=document.getElementById('pdM'); if(mb) mb.onclick=function(){ PDN+=60; vePD(); };
+    box.querySelectorAll('.dpb button').forEach(function(x){ x.classList.toggle('on',x.dataset.k===PD.k&&x.dataset.tt===PD.tt); }); }
+  box.querySelectorAll('.dpb button').forEach(function(b){ b.onclick=function(){ var on=PD.k===b.dataset.k&&PD.tt===b.dataset.tt; PD.k=on?'':b.dataset.k; PD.tt=on?'':b.dataset.tt; PDN=60; vePD(); document.getElementById('pdN').scrollIntoView({behavior:'smooth',block:'start'}); }; });
+  document.getElementById('pdSx').onchange=function(e){ PD.sx=e.target.value; PDN=60; vePD(); };
+  document.getElementById('pdQ').oninput=function(e){ PD.q=e.target.value; PDN=60; vePD(); };
+  var pcb=document.getElementById('pdClr'); if(pcb) pcb.onclick=function(){ PD=Object.assign(PD,{k:'',tt:'',q:''}); var y=window.scrollY; renderTT(); window.scrollTo(0,y); };
+  vePD();
+
+  // ---- nối bộ lọc ----
   wireRange(box,PF,function(){PN=200;renderTT();});
-  box.querySelectorAll('select[data-t]').forEach(function(e){ e.onchange=function(){ PF[e.dataset.t]=e.value; if(e.dataset.t==='mien')PF.gd=''; PN=200; renderTT(); }; });
-  var qi=box.querySelector('input[data-t=q]'); qi.oninput=function(){ PF.q=qi.value; PN=200; ve(); };
+  box.querySelectorAll('select[data-t]').forEach(function(e){ e.onchange=function(){ var k=e.dataset.t; PF[k]=e.value; if(k==='mien'){PF.gd='';PF.salon='';PF.sm='';} if(k==='gd'){PF.salon='';PF.sm='';} PN=200; renderTT(); }; });
+  var qi=box.querySelector('input[data-t=q]'), tm; qi.oninput=function(){ clearTimeout(tm); tm=setTimeout(function(){ PF.q=qi.value; PN=200; var y=window.scrollY; renderTT(); window.scrollTo(0,y); var n=box.querySelector('input[data-t=q]'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); },400); };
   var c=document.getElementById('tClr'); if(c)c.onclick=function(){ PF=Object.assign({},P0); PN=200; renderTT(); };
-  document.getElementById('ttX').onclick=function(){
-    var a=rows(), cs=function(v){ v=String(v===null||v===undefined?'':v); return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
-    var csv='﻿'+TCOL.map(function(c){return cs(c[1]);}).join(',')+'\n'+a.map(function(p){ return TCOL.map(function(c){return cs(tval(p,c[0]));}).join(','); }).join('\n');
-    var u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})), l=document.createElement('a'); l.href=u; l.download='phieu-xin-chi-csvc.csv'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){URL.revokeObjectURL(u);},1000); };
 }
 
 // ---------- TAB: BẢNG TỔNG HỢP THẺ (mỗi thẻ 1 dòng, lọc – sắp xếp – xuất Excel) ----------

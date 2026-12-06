@@ -77,7 +77,9 @@ async function fetchAll(c, tok) {
   try {
     const tok = await userToken();
     const T = flatRecords(await fetchAll(CFG.THE, tok), CFG.THE.fields);
-    const C = flatRecords(await fetchAll(CFG.CP, tok), CFG.CP.fields);
+    const rawC = await fetchAll(CFG.CP, tok), C = flatRecords(rawC, CFG.CP.fields);
+    // mã phiếu duyệt Lark (instanceId) để mở thẳng phiếu xin chi
+    rawC.forEach((it, i) => { const v = it.fields['Request No.'], l = v && (Array.isArray(v) ? v[0] : v); const m = l && l.link && /instanceId=(\d+)/.exec(l.link); C[i]._iid = m ? m[1] : ''; });
     const N = flatRecords(await fetchAll(CFG.NT, tok), CFG.NT.fields);
     let dm = {}; try { dm = JSON.parse(process.env.DINH_MUC || '{}'); } catch (e) {}
     // mốc duyệt / thanh toán ghi từ các lần cập nhật trước (nằm trong data.enc.json)
