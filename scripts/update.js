@@ -131,16 +131,6 @@ async function fetchAll(c, tok) {
     // mã phiếu duyệt Lark (instanceId) để mở thẳng phiếu xin chi
     rawC.forEach((it, i) => { const v = it.fields['Request No.'], l = v && (Array.isArray(v) ? v[0] : v); const m = l && l.link && /instanceId=(\d+)/.exec(l.link); C[i]._iid = m ? m[1] : ''; });
     const N = flatRecords(await fetchAll(CFG.NT, tok), CFG.NT.fields);
-    // thử quyền đọc sheet wiki (chỉ ghi mã lỗi / số dòng – log công khai)
-    try {
-      const app0 = await post(LARK + '/open-apis/auth/v3/tenant_access_token/internal', { app_id: env('LARK_APP_ID'), app_secret: env('LARK_APP_SECRET') });
-      for (const [ten, t] of [['user', tok], ['tenant', app0.tenant_access_token]]) {
-        const w = await getJ(LARK + '/open-apis/wiki/v2/spaces/get_node?token=CC79whzF2ietHKkNMkOlIYhYgrc', t);
-        if (w.code !== 0) { console.log('Thử sheet wiki (' + ten + '): get_node', w.code, w.msg); continue; }
-        const st = w.data.node.obj_token, v = await getJ(LARK + '/open-apis/sheets/v2/spreadsheets/' + st + '/values/YqP5e!A1:Z2000', t);
-        console.log('Thử sheet wiki (' + ten + '): loại', w.data.node.obj_type, '· đọc giá trị', v.code, v.code === 0 ? (((v.data.valueRange || {}).values || []).length + ' dòng') : v.msg);
-      }
-    } catch (e) { console.log('Thử sheet wiki: lỗi', e.message); }
     let mocCu0 = null; try { mocCu0 = decView(JSON.parse(fs.readFileSync(DATA, 'utf8'))).moc || null; } catch (e) {}
     try {
       const app = await post(LARK + '/open-apis/auth/v3/tenant_access_token/internal', { app_id: env('LARK_APP_ID'), app_secret: env('LARK_APP_SECRET') });
