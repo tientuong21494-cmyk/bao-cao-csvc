@@ -37,8 +37,8 @@ module.exports = async function baoDuyet({ rawC, C, mocCu, moc, now, tenant, own
     else if (kb > ka && ka >= 2) {
       const qua = []; for (let k = ka; k < Math.min(kb, 8); k++) qua.push(tenCap(k, p));
       const ds = qua.filter(Boolean);
-      noi = 'đã được duyệt ở ' + ds.join(', ') + '.\n' + (kb === 8 ? '→ Phiếu đã duyệt xong tất cả các cấp, đang chờ kế toán thanh toán.' : '→ Đang chờ ' + tenCap(kb, p) + (p.ng.length ? ' (' + p.ng.map(x => x.ten).join(', ') + ')' : '') + '. Phiếu chờ lâu ở bước này thì liên hệ trực tiếp người duyệt.');
-    } else if (kb === 8 && ttB && !ttA) noi = 'đã được THANH TOÁN.';
+      noi = 'đã được duyệt ở ' + ds.join(', ') + '.\n' + (kb === 8 ? (ttB ? '→ Phiếu đã duyệt xong tất cả các cấp' + (ttA ? ' (đã thanh toán từ trước).' : ' và đã được THANH TOÁN.') : '→ Phiếu đã duyệt xong tất cả các cấp, đang chờ kế toán thanh toán.') : '→ Đang chờ ' + tenCap(kb, p) + (p.ng.length ? ' (' + p.ng.map(x => x.ten).join(', ') + ')' : '') + '. Phiếu chờ lâu ở bước này thì liên hệ trực tiếp người duyệt.');
+    } else if (ttB && !ttA) noi = 'đã được THANH TOÁN.';
     if (!noi) return;
     p.sm.forEach(s => tin.push({ to: s.id, ten: s.ten, loai: 'SM', text: 'Chào ' + s.ten + ',\nPhiếu chi CSVC ' + dau(p) + ' ' + noi + (link(p.iid) ? '\nMở phiếu: ' + link(p.iid) : '') }));
   });

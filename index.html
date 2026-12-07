@@ -342,7 +342,8 @@ function mocOf(t){
   var nh=a; if(a&&t.ph&&t.ph.l>=a&&(!m3||t.ph.l<=m3)) nh=t.ph.l;   // NV CSVC phản hồi qua chat = mốc nhận thông tin thật
   return [c, a, nh, m3, m3, t._st==='htp'?cp:t._st==='ht0'?d:t._st==='htx'&&t.tx>1?m3:null];
 }
-function prepV(){ V.the.forEach(function(t){ t._st=trangThai(t); t._m=mocOf(t); t._nb=t.ch?t.nb:(t.du===2?2:t.du===1?1:0); if(isOpen(t)){ t._ml=maLoi(t); t._han=hanOf(t); t._tt=ttDP(t); } }); }
+function prepV(){ (V.chi||[]).forEach(function(p){ if(p.tt&&p.st==='Under Review'){ p._chiTruoc=String(p.cap||'').replace('Phê duyệt - ','').replace(/\s*\(.*$/,'').trim()||'chưa duyệt xong'; p.st='Approved'; p.cap=''; } });
+  V.the.forEach(function(t){ t._st=trangThai(t); t._m=mocOf(t); t._nb=t.ch?t.nb:(t.du===2?2:t.du===1?1:0); if(isOpen(t)){ t._ml=maLoi(t); t._han=hanOf(t); t._tt=ttDP(t); } }); }
 function dur(a,b){ if(!a||!b||b<a) return null; var h=(b-a)/HR; return h>V.maxNgay*24?null:h; }
 function thongKe(a,i,j){ var h=a.map(function(t){return dur(t._m[i],t._m[j]);}).filter(function(x){return x!==null;}); return {tb:avgA(h),tv:medA(h),n:h.length}; }
 // mốc vào trạng thái hiện tại (để tính "đã chờ bao lâu ở bước này")
@@ -789,7 +790,7 @@ function renderTT(){
   s+='<div class="kpis">'+
     kpi('⏱ Xin chi → thanh toán (TB)', (x9.tb===null?'–':nf.format(r1(x9.tb))+' <span style="font-size:15px;font-weight:600">giờ</span>'), (x9.n?ngay(x9.tb)+' · trung vị '+gio(x9.tv)+' · '+nf.format(x9.n)+' phiếu<br>'+K.tenTruoc+': '+gio(x9T.tb)+' '+delta(x9.tb,x9T.tb,true):'chưa đo được – báo cáo ghi mốc từ '+batTxt),'hero')+
     kpi('Xin chi → duyệt xong (TB)', gio(x8.tb), x8.n?ngay(x8.tb)+' · '+nf.format(x8.n)+' phiếu đo được':'ghi mốc từ '+batTxt)+
-    kpi('💰 Chi đã duyệt', money(sumT(ok)), nf.format(ok.length)+' phiếu · '+K.tenTruoc+': '+money(sumT(okT))+(dm?'<div class="bar"><i style="width:'+Math.min(100,pc(sumT(ok),dm))+'%;background:'+(sumT(ok)>dm?'var(--critical)':'var(--series-1)')+'"></i></div>'+pcs(sumT(ok),dm)+' định mức tháng '+money(dm):''))+
+    kpi('💰 Chi đã duyệt', money(sumT(ok)), nf.format(ok.length)+' phiếu'+(function(){ var ct=ok.filter(function(p){return p._chiTruoc;}); return ct.length?' (trong đó <b>'+ct.length+'</b> phiếu · '+money(sumT(ct))+' đã chi khi chưa duyệt đủ cấp)':''; })()+' · '+K.tenTruoc+': '+money(sumT(okT))+(dm?'<div class="bar"><i style="width:'+Math.min(100,pc(sumT(ok),dm))+'%;background:'+(sumT(ok)>dm?'var(--critical)':'var(--series-1)')+'"></i></div>'+pcs(sumT(ok),dm)+' định mức tháng '+money(dm):''))+
     kpi('Đang chờ duyệt', f(ur.length), money(sumT(ur))+' đ'+(choAll.length?' · lâu nhất '+gio(Math.max.apply(null,choAll)):''))+
     kpi('Tỷ lệ duyệt', pcs(ok.length,P.length-rc.length), 'từ chối '+nf.format(rj.length)+' · thu hồi '+nf.format(rc.length))+
     kpi('Hồ sơ chưa chuẩn', f(hsL.length), pcs(hsL.length,P.length)+' số phiếu · lên thẻ → xin chi trung vị '+(dX===null?'–':nf.format(r1(dX))+' ngày'))+'</div>';
@@ -892,7 +893,7 @@ function renderTT(){
     var q=(document.getElementById('plsQ').value||'').toLowerCase();
     if(q) a=a.filter(function(p){return [p.m,p.the,p.s,p.g,p.sm,p.dg].join(' ').toLowerCase().indexOf(q)>=0;});
     return a.slice().sort(function(x,y){ var hx=choP(x), hy=choP(y); if(hx!==null||hy!==null) return (hy||-1)-(hx||-1); return y.c-x.c; }); }
-  function plsVal(p){ var b=buocP(p), t=theOf(p.the); return [p.m,stOf(p),b?(b===8?(p.tt?'Đã thanh toán':'Chờ kế toán thanh toán'):PB[b].cap+' – '+PB[b].ai):'Bị '+stOf(p).toLowerCase()+' → SM lên lại',p.st==='Under Review'?p.ng:'',dtt(p.c),p.s,p.g,p.sm,p.tien,p.th?'Tháng '+p.th+'/'+p.y:'',p.vat?'Có':'',NBn[p.nb],ttOf(p),p.the,t?t.n:'',r1(choP(p)),r1(hTuXin(p,8)),hsTxt(p),p.dg]; }
+  function plsVal(p){ var b=buocP(p), t=theOf(p.the); return [p.m,stOf(p),b?(b===8?(p.tt?(p._chiTruoc?'Đã thanh toán – chi trước khi duyệt xong (còn '+p._chiTruoc+')':'Đã thanh toán'):'Chờ kế toán thanh toán'):PB[b].cap+' – '+PB[b].ai):'Bị '+stOf(p).toLowerCase()+' → SM lên lại',p.st==='Under Review'?p.ng:'',dtt(p.c),p.s,p.g,p.sm,p.tien,p.th?'Tháng '+p.th+'/'+p.y:'',p.vat?'Có':'',NBn[p.nb],ttOf(p),p.the,t?t.n:'',r1(choP(p)),r1(hTuXin(p,8)),hsTxt(p),p.dg]; }
   function vePLS(){ var b=B.filter(function(x){return x.k===PSEL.k;})[0]||B[2];
     document.getElementById('plsChips').innerHTML=(PSEL.st?'<button class="on">'+esc(pselTen(PSEL.st))+' ('+nf.format(pselA(PSEL.st).length)+')</button>':
       (b.dangTen?'<button data-m="dang" class="'+(PSEL.mode==='dang'?'on':'')+'">'+esc(b.ten)+' – '+esc(b.dangTen)+' ('+nf.format(b.dang.length)+')</button>':'')+
