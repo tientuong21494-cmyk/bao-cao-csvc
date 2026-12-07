@@ -66,7 +66,7 @@ async function getJ(url, tok) {
 }
 // Giờ duyệt chính xác từng cấp: đọc lịch sử phê duyệt Lark (approval v4) theo instanceId của phiếu.
 // Trả về { mã phiếu: { '3'..'8': lúc qua cấp trước (ms), x: lúc từ chối } } – lỗi quyền thì bỏ qua, báo cáo dùng mốc ước lượng.
-function capK(n) { const c = String(n || ''); return /Cấp 1/.test(c) ? 2 : /Cấp 2.2/.test(c) ? 4 : /Cấp 2/.test(c) ? 3 : /Cấp 3/.test(c) ? 5 : /Cấp 4/.test(c) ? 6 : /Cấp 5/.test(c) ? 7 : 0; }
+function capK(n) { const m = /C\S{1,4}p\s*(\d)(?:\.(\d))?/.exec(String(n || '').normalize('NFC')); if (!m) return 0; const a = +m[1], b = +(m[2] || 0); return a === 1 ? 2 : a === 2 ? (b === 2 ? 4 : 3) : a === 3 ? 5 : a === 4 ? 6 : a === 5 ? 7 : 0; }
 // Base chỉ lưu instanceId (số) → đổi sang instance_code qua danh sách việc duyệt của Tường (tasks/query: process_id → process_code)
 async function maPhieu(tok, owner, iids) {
   const map = {}, need = new Set(iids); let loi = '', mau = '';
