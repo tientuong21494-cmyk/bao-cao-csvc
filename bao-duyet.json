@@ -1,4 +1,4 @@
 {
  "_ghi_chu": "Thông báo tiến độ duyệt phiếu chi CSVC. che_do: tat = không gửi · thu = chỉ gửi bản xem thử cho Tường · bat = gửi thật cho người duyệt (10h hằng ngày) và SM (mỗi lần phiếu qua cấp)",
- "che_do": "thu"
+ "che_do": "bat"
 }
