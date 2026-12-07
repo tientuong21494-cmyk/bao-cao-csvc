@@ -60,6 +60,39 @@ async function userToken() {
   return j.data.access_token;
 }
 
+async function getJ(url, tok) {
+  const r = await fetch(url, { headers: { Authorization: 'Bearer ' + tok } });
+  const t = await r.text(); try { return JSON.parse(t); } catch (e) { return { code: -1, msg: 'HTTP ' + r.status }; }
+}
+// Giờ duyệt chính xác từng cấp: đọc lịch sử phê duyệt Lark (approval v4) theo instanceId của phiếu.
+// Trả về { mã phiếu: { '3'..'8': lúc qua cấp trước (ms), x: lúc từ chối } } – lỗi quyền thì bỏ qua, báo cáo dùng mốc ước lượng.
+function capK(n) { const c = String(n || ''); return /Cấp 1/.test(c) ? 2 : /Cấp 2.2/.test(c) ? 4 : /Cấp 2/.test(c) ? 3 : /Cấp 3/.test(c) ? 5 : /Cấp 4/.test(c) ? 6 : /Cấp 5/.test(c) ? 7 : 0; }
+async function gioDuyet(C, now, mocCu, toks) {
+  const cu = (mocCu && mocCu.chi) || {}, out = {}, can = C.filter(r => {
+    if (!r._iid) return false; const st = r['Trạng thái'], o = cu[r['Request No.']];
+    if (o && o.t && o.t.e8) return false;                           // đã có đủ giờ chính xác đến duyệt xong
+    if (st === 'Under Review') return true;
+    return (st === 'Approved' || st === 'Rejected') && (+r['Ngày xin'] || 0) > now - 45 * 864e5;
+  });
+  if (!can.length) return out;
+  let tok = null, loi = {}, n = 0;
+  for (const t of toks) { const j = await getJ(LARK + '/open-apis/approval/v4/instances/' + can[0]._iid, t); if (j.code === 0) { tok = t; break; } loi[j.code + ' ' + j.msg] = 1; }
+  if (!tok) { console.log('Giờ duyệt chính xác: chưa đọc được phê duyệt Lark –', Object.keys(loi).join(' | ')); return out; }
+  for (let i = 0; i < can.length; i += 5) {
+    await Promise.all(can.slice(i, i + 5).map(async r => {
+      const j = await getJ(LARK + '/open-apis/approval/v4/instances/' + r._iid, tok); if (j.code !== 0) return;
+      const e = {}; let cuoi = 0;
+      (j.data.task_list || []).forEach(k => { const b = capK(k.node_name), end = +k.end_time || 0; if (!b || !end) return;
+        if (k.status === 'APPROVED') { const key = String(b + 1); if (!e[key] || end < e[key]) e[key] = end; if (b > cuoi) cuoi = b; }
+        if (k.status === 'REJECTED') e.x = end; });
+      if (j.data.status === 'APPROVED' && cuoi) { e['8'] = Math.max(e['8'] || 0, e[String(cuoi + 1)] || 0); }
+      if (Object.keys(e).length) { out[r['Request No.']] = e; n++; }
+    }));
+  }
+  console.log('Giờ duyệt chính xác:', n, '/', can.length, 'phiếu');
+  return out;
+}
+
 async function fetchAll(c, tok) {
   let out = [], pt = '';
   do {
@@ -81,6 +114,12 @@ async function fetchAll(c, tok) {
     // mã phiếu duyệt Lark (instanceId) để mở thẳng phiếu xin chi
     rawC.forEach((it, i) => { const v = it.fields['Request No.'], l = v && (Array.isArray(v) ? v[0] : v); const m = l && l.link && /instanceId=(\d+)/.exec(l.link); C[i]._iid = m ? m[1] : ''; });
     const N = flatRecords(await fetchAll(CFG.NT, tok), CFG.NT.fields);
+    let mocCu0 = null; try { mocCu0 = decView(JSON.parse(fs.readFileSync(DATA, 'utf8'))).moc || null; } catch (e) {}
+    try {
+      const app = await post(LARK + '/open-apis/auth/v3/tenant_access_token/internal', { app_id: env('LARK_APP_ID'), app_secret: env('LARK_APP_SECRET') });
+      const ex = await gioDuyet(C, now, mocCu0, [tok, app.tenant_access_token].filter(Boolean));
+      C.forEach(r => { const e = ex[r['Request No.']]; if (e) r._ex = e; });
+    } catch (e) { console.log('Giờ duyệt chính xác: lỗi', e.message); }
     let dm = {}; try { dm = JSON.parse(process.env.DINH_MUC || '{}'); } catch (e) {}
     // mốc duyệt / thanh toán ghi từ các lần cập nhật trước (nằm trong data.enc.json)
     let mocCu = null; try { mocCu = decView(JSON.parse(fs.readFileSync(DATA, 'utf8'))).moc || null; } catch (e) { console.log('Chưa có mốc cũ – bắt đầu ghi từ lần này'); }

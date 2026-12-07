@@ -731,8 +731,8 @@ function mcOf(p,k){ var v=(p.mc||{})[k]; return k===2||k==='2'?p.c:(v||0); }
 function raBuoc(p,s){ var mc=p.mc||{}; if(s===8) return mc['9']||0; for(var k=s+1;k<=8;k++){ if(mc[String(k)]) return mc[String(k)]; } return 0; }
 function hBuoc(p,s){ var a=s===8?(p.mc||{})['8']:mcOf(p,s), b=raBuoc(p,s); return a&&b&&b>=a?(b-a)/HR:null; }
 function hTuXin(p,s){ var b=raBuoc(p,s); return p.c&&b&&b>=p.c?(b-p.c)/HR:null; }
-// các cấp phiếu đã qua + mốc qua cấp (≈ vì báo cáo ghi giữa 2 lần cập nhật; không có mốc = đã qua trước khi báo cáo bắt đầu ghi)
-function daQuaTxt(p,b){ if(!b||b<3) return ''; var mc=p.mc||{}, a=[]; for(var k=2;k<Math.min(b,8)+(b===8?1:0)&&k<=7;k++){ var v=mc[String(k+1)]; a.push('<span class="dqc'+(k===3?' dqt':'')+'">✓ '+esc(PB[k].cap+' · '+(k===2?(p.g||'GĐKV'):PB[k].ai))+(v?' ≈ '+dtt(v):'')+'</span>'); }
+// các cấp phiếu đã qua + mốc qua cấp (giờ chính xác từ phê duyệt Lark; ≈ khi chỉ có mốc ước lượng vì báo cáo ghi giữa 2 lần cập nhật; không có mốc = đã qua trước khi báo cáo bắt đầu ghi)
+function daQuaTxt(p,b){ if(!b||b<3) return ''; var mc=p.mc||{}, a=[]; for(var k=2;k<Math.min(b,8)+(b===8?1:0)&&k<=7;k++){ var v=mc[String(k+1)]; a.push('<span class="dqc'+(k===3?' dqt':'')+'">✓ '+esc(PB[k].cap+' · '+(k===2?(p.g||'GĐKV'):PB[k].ai))+(v?(mc['e'+(k+1)]?' · ':' ≈ ')+dtt(v):'')+'</span>'); }
   return a.length?'<div class="dpw dq">✅ Đã duyệt: '+a.join(' ')+'</div>':''; }
 function vaoHT(p){ var b=buocP(p); if(!b||(b===8&&p.tt)) return null; var v=b===8?(p.mc||{})['8']:mcOf(p,b); return v||null; }
 function choP(p){ var v=vaoHT(p); return v?(NOW-v)/HR:(p.c&&(buocP(p)&&!(buocP(p)===8&&p.tt))?(NOW-p.c)/HR:null); }
