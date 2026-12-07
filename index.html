@@ -60,6 +60,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
 .kpi .lb{font-size:12px;color:var(--text-secondary)}
 .kpi .v{font-size:26px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
 .kpi .n{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.dq .dqc{display:inline-block;margin:2px 6px 2px 0;padding:1px 8px;border-radius:10px;background:var(--surface-2,rgba(127,127,127,.12));font-size:12px}
+.dq .dqt{outline:1.5px solid var(--good);font-weight:600}
 .dtw{min-width:220px;max-width:340px;white-space:normal}
 #dt td.wrap{min-width:200px}
 .kpi.hero{border-left:4px solid var(--accent)}
@@ -729,6 +731,9 @@ function mcOf(p,k){ var v=(p.mc||{})[k]; return k===2||k==='2'?p.c:(v||0); }
 function raBuoc(p,s){ var mc=p.mc||{}; if(s===8) return mc['9']||0; for(var k=s+1;k<=8;k++){ if(mc[String(k)]) return mc[String(k)]; } return 0; }
 function hBuoc(p,s){ var a=s===8?(p.mc||{})['8']:mcOf(p,s), b=raBuoc(p,s); return a&&b&&b>=a?(b-a)/HR:null; }
 function hTuXin(p,s){ var b=raBuoc(p,s); return p.c&&b&&b>=p.c?(b-p.c)/HR:null; }
+// các cấp phiếu đã qua + mốc qua cấp (≈ vì báo cáo ghi giữa 2 lần cập nhật; không có mốc = đã qua trước khi báo cáo bắt đầu ghi)
+function daQuaTxt(p,b){ if(!b||b<3) return ''; var mc=p.mc||{}, a=[]; for(var k=2;k<Math.min(b,8)+(b===8?1:0)&&k<=7;k++){ var v=mc[String(k+1)]; a.push('<span class="dqc'+(k===3?' dqt':'')+'">✓ '+esc(PB[k].cap+' · '+(k===2?(p.g||'GĐKV'):PB[k].ai))+(v?' ≈ '+dtt(v):'')+'</span>'); }
+  return a.length?'<div class="dpw dq">✅ Đã duyệt: '+a.join(' ')+'</div>':''; }
 function vaoHT(p){ var b=buocP(p); if(!b||(b===8&&p.tt)) return null; var v=b===8?(p.mc||{})['8']:mcOf(p,b); return v||null; }
 function choP(p){ var v=vaoHT(p); return v?(NOW-v)/HR:(p.c&&(buocP(p)&&!(buocP(p)===8&&p.tt))?(NOW-p.c)/HR:null); }
 var HSN={the0:'Thiếu mã thẻ CSVC',the1:'Mã thẻ CSVC không khớp thẻ nào',dg:'Diễn giải thiếu mục',lech:'Tổng tiền trong diễn giải khác số tiền tạm ứng'};
@@ -919,6 +924,7 @@ function renderTT(){
       '<div>📅 Xin '+dtt(p.c)+'</div><div>👤 GĐKV '+esc(p.g||'–')+' · SM '+esc(p.sm||'–')+'</div><div>⏳ '+(b===8?'Đã duyệt – chờ kế toán thanh toán':esc(PB[b].cap+' · '+(p.ng||PB[b].ai)))+'</div>'+
       '<div><span class="dpbad" style="background:'+PDC[p._tt]+'">'+(h===null?'–':(h>han?'trễ ':'đã chờ ')+gio(h)+(co?'':' *'))+'</span></div>'+
       '<div>🔗 '+(t?'Thẻ <a href="'+linkThe(t)+'" target="_blank" rel="noopener">'+esc(t.m)+'</a> · '+esc(t.n||''):(p.the?'Mã thẻ '+esc(p.the)+' (không khớp)':'Chưa có mã thẻ'))+'</div><div>🗓 Phân bổ tháng '+(p.th||'–')+'</div><div>Hạn '+(b===8?'3 ngày':'24 giờ / cấp')+'</div><div></div>'+
+      daQuaTxt(p,b)+
       '<div class="dpw">📝 '+esc(String(p.dg||'').slice(0,240))+'</div>'+
       (hs?'<div class="dpw dpx">⚠ Hồ sơ chưa chuẩn: '+esc(hs)+' → cấp đang duyệt nên từ chối để SM điền lại</div>':'')+
       (b<8&&h!==null&&h>48?'<div class="dpw dpx">⚠ Quá 48 giờ ở 1 cấp – báo anh Cường</div>':'')+'</div></div>'; }
