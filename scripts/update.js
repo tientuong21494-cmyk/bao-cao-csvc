@@ -85,26 +85,27 @@ async function maPhieu(tok, owner, iids) {
 async function gioDuyet(C, now, mocCu, tok, owner) {
   const cu = (mocCu && mocCu.chi) || {}, out = {}, can = C.filter(r => {
     if (!r._iid) return false; const st = r['Trạng thái'], o = cu[r['Request No.']];
-    if (o && o.t && o.t.e8) return false;                           // đã có đủ giờ chính xác đến duyệt xong
+    if (o && o.t && o.t.e8 && o.t.e3) return false;                          // đã có đủ giờ chính xác đến duyệt xong
     if (st === 'Under Review') return true;
     return (st === 'Approved' || st === 'Rejected') && (+r['Ngày xin'] || 0) > now - 45 * 864e5;
   });
   if (!can.length || !tok) return out;
   if (!owner) { console.log('Giờ duyệt chính xác: thiếu open_id Tường (CANH_BAO_CFG.owner)'); return out; }
   const ma = await maPhieu(tok, owner, can.map(r => r._iid));
-  let n = 0, loi = {};
+  let n = 0, loi = {}; const buoc = {};
   const co = can.filter(r => ma[r._iid]);
   for (let i = 0; i < co.length; i += 5) {
     await Promise.all(co.slice(i, i + 5).map(async r => {
       const j = await getJ(LARK + '/open-apis/approval/v4/instances/' + encodeURIComponent(ma[r._iid]), tok); if (j.code !== 0) { loi[j.code + ' ' + j.msg] = 1; return; }
       const e = {}; let cuoi = 0;
-      (j.data.task_list || []).forEach(k => { const b = capK(k.node_name), end = +k.end_time || 0; if (!b || !end) return;
+      (j.data.task_list || []).forEach(k => { buoc[k.node_name + ' | ' + k.status] = (buoc[k.node_name + ' | ' + k.status] || 0) + 1; const b = capK(k.node_name), end = +k.end_time || 0; if (!b || !end) return;
         if (k.status === 'APPROVED') { const key = String(b + 1); if (!e[key] || end < e[key]) e[key] = end; if (b > cuoi) cuoi = b; }
         if (k.status === 'REJECTED') e.x = end; });
       if (j.data.status === 'APPROVED' && cuoi) { e['8'] = Math.max(e['8'] || 0, e[String(cuoi + 1)] || 0); }
       if (Object.keys(e).length) { out[r['Request No.']] = e; n++; }
     }));
   }
+  if (process.env.DEBUG_BUOC) console.log('Bước duyệt:', JSON.stringify(buoc));
   console.log('Giờ duyệt chính xác:', n, '/', can.length, 'phiếu' + (Object.keys(loi).length ? ' – lỗi: ' + Object.keys(loi).join(' | ') : ''));
   return out;
 }

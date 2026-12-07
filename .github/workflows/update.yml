@@ -32,6 +32,7 @@ jobs:
           GDKV_MIEN: ${{ secrets.GDKV_MIEN }}
           DINH_MUC: ${{ secrets.DINH_MUC }}
           CANH_BAO_CFG: ${{ secrets.CANH_BAO_CFG }}
+          DEBUG_BUOC: 1
       - name: Lưu kết quả
         if: always()
         run: |
