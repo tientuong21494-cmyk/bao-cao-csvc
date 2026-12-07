@@ -219,6 +219,33 @@
    "phuongAn": "Chưa xong – gối đang đặt, chờ về thay",
    "chiPhi": 0,
    "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 14:50 06/12/2026 \"90nh thay gối gội: gối đang đặt chờ về rồi thay\""
+  },
+  {
+   "ma": "202610167771",
+   "luc": 1796624537313,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Gạch sàn hỏng",
+   "phuongAn": "Thợ ngoài thay gạch sàn – đã xong",
+   "chiPhi": 940000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 13:22 07/12/2026 \"65cd máy hút mụn sửa đc 1, 150k thợ ngoài / 11pkt thay gạch sàn 940k thợ ngoài\""
+  },
+  {
+   "ma": "202612038198",
+   "luc": 1796624537313,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Hỏng 2 máy hút mụn",
+   "phuongAn": "Thợ ngoài đã sửa được 1/2 máy, còn 1 máy",
+   "chiPhi": 150000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 13:22 07/12/2026 \"65cd máy hút mụn sửa đc 1, 150k thợ ngoài / 11pkt thay gạch sàn 940k thợ ngoài\""
+  },
+  {
+   "ma": "202612058219",
+   "luc": 1796620594888,
+   "nv": "Nguyễn Tiến Tường",
+   "nguyenNhan": "3 điều hòa không mát",
+   "phuongAn": "Đang xử lý trong ngày 07/12",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: Tường trả lời anh Cường 12:16 07/12/2026"
   }
  ],
  "_ghi_chu_xong": "xong: Tường báo từng thẻ đã xử lý xong (ưu tiên hơn danh sách tồn) → mốc xử lý xong = luc.",
@@ -297,6 +324,11 @@
    "ma": "202612058220",
    "luc": 1796533433629,
    "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 12:03 06/12/2026 \"máy sấy 39hbt 750k thợ ngoài / vòi xịt 10tp 510k / 382nt thay dây vòi gội + ổ điện 380k thợ ngoài\""
+  },
+  {
+   "ma": "202610167771",
+   "luc": 1796624537313,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 13:22 07/12/2026 \"65cd máy hút mụn sửa đc 1, 150k thợ ngoài / 11pkt thay gạch sàn 940k thợ ngoài\""
   }
  ]
 }
