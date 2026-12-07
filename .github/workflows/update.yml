@@ -31,6 +31,7 @@ jobs:
           VIEW_PASSWORD: ${{ secrets.VIEW_PASSWORD }}
           GDKV_MIEN: ${{ secrets.GDKV_MIEN }}
           DINH_MUC: ${{ secrets.DINH_MUC }}
+          CANH_BAO_CFG: ${{ secrets.CANH_BAO_CFG }}
       - name: Lưu kết quả
         if: always()
         run: |

@@ -125,6 +125,12 @@ async function fetchAll(c, tok) {
     let mocCu = null; try { mocCu = decView(JSON.parse(fs.readFileSync(DATA, 'utf8'))).moc || null; } catch (e) { console.log('Chưa có mốc cũ – bắt đầu ghi từ lần này'); }
     let xn = null; try { xn = JSON.parse(fs.readFileSync(path.join(ROOT, 'xac-nhan.json'), 'utf8')); } catch (e) {}
     const v2 = duLieuTrang(T, now, C, N, mocCu, xn), moc = v2.moc; delete v2.moc;
+    // thông báo tiến độ duyệt phiếu chi (10h cho người duyệt, qua cấp → báo SM) – lỗi không làm hỏng báo cáo
+    try {
+      const app = await post(LARK + '/open-apis/auth/v3/tenant_access_token/internal', { app_id: env('LARK_APP_ID'), app_secret: env('LARK_APP_SECRET') });
+      let owner = ''; try { owner = JSON.parse(process.env.CANH_BAO_CFG || '{}').owner || ''; } catch (e) {}
+      await require('./bao-duyet.js')({ rawC, C, mocCu, moc, now, tenant: app.tenant_access_token, owner });
+    } catch (e) { console.log('Báo duyệt: lỗi', e.message); if (mocCu && mocCu.baoDuyet && !moc.baoDuyet) moc.baoDuyet = mocCu.baoDuyet; }
     const data = {
       capNhatLuc: now, loi: '', giay: 0,
       ns: reportNganSach(C, now, dm), v2: v2, moc: moc, dinhMuc: dm,
