@@ -246,6 +246,15 @@
    "phuongAn": "Đang xử lý trong ngày 07/12",
    "chiPhi": 0,
    "nguon": "Nhóm CSVC Gửi báo cáo cuối ngày: Tường trả lời anh Cường 12:16 07/12/2026"
+  },
+  {
+   "ma": "202612078237",
+   "luc": 1796799816616,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Đã kiểm tra tại salon",
+   "phuongAn": "Nội bộ xử lý – đã viết phiếu xin chi trước cho salon",
+   "chiPhi": 2255000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 14:03 09/12/2026 \"salon 168nvc đã kiểm tra và viết phiếu xin chi trc cho salon chi phí 2tr255k nội bộ\" (gắn tạm vào thẻ mới nhất của 168 NVC)"
   }
  ],
  "_ghi_chu_xong": "xong: Tường báo từng thẻ đã xử lý xong (ưu tiên hơn danh sách tồn) → mốc xử lý xong = luc.",
@@ -404,6 +413,26 @@
    "ma": "202612058218",
    "luc": 1796733218948,
    "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 19:33 08/12/2026 \"2 giường phi thuyền 255NAN xong. Nội bộ\""
+  },
+  {
+   "ma": "202611128000",
+   "luc": 1796799816616,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 14:03 09/12/2026 \"salon 10tp came mạng xong chỉ phí 300k thợ ngoài\""
+  },
+  {
+   "ma": "202607257012",
+   "luc": 1796799816616,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 14:03 09/12/2026 \"salon 10tp came mạng xong chỉ phí 300k thợ ngoài\""
+  },
+  {
+   "ma": "202612048211",
+   "luc": 1796804312516,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 15:18 09/12/2026 \"salon 346kt máy in bill đã lấy máy in từ kho sang và đã cài xong chi phí 0 nội bộ\""
+  },
+  {
+   "ma": "202611138013",
+   "luc": 1796825752937,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 21:15 09/12/2026 \"Cam 237NTT xong. Thợ ngoài\""
   }
  ]
 }
