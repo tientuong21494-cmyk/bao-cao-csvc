@@ -45,7 +45,7 @@ module.exports = async function baoDuyet({ rawC, C, mocCu, moc, now, tenant, own
 
   // 1) 10h mỗi ngày → mỗi người duyệt nhận phiếu đang chờ họ
   const h = vn(now).getUTCHours(), hom = ngay(now);
-  const guiNgay = cfg.nhac_10h !== false && (h >= 10 && h < 14 && st.ngay !== hom) || (mode === 'thu' && st.thuNgay !== hom));
+  const guiNgay = cfg.nhac_10h !== false && ((h >= 10 && h < 14 && st.ngay !== hom) || (mode === 'thu' && st.thuNgay !== hom));
   if (guiNgay) {
     const theo = {};
     P.filter(p => p.st === 'Under Review').forEach(p => {
