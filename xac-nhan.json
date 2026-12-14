@@ -255,6 +255,15 @@
    "phuongAn": "Nội bộ xử lý – đã viết phiếu xin chi trước cho salon",
    "chiPhi": 2255000,
    "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 14:03 09/12/2026 \"salon 168nvc đã kiểm tra và viết phiếu xin chi trc cho salon chi phí 2tr255k nội bộ\" (gắn tạm vào thẻ mới nhất của 168 NVC)"
+  },
+  {
+   "ma": "202612128278",
+   "luc": 1797072457275,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Camera không xem được, đã kiểm tra tại salon",
+   "phuongAn": "Đã thay nguồn nhưng chưa được – cần xử lý tiếp",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 17:47 12/12/2026 \"salon 50lđ came k xem đc e đã kiểm tra thay nguồn nhưng chưa đc\""
   }
  ],
  "_ghi_chu_xong": "xong: Tường báo từng thẻ đã xử lý xong (ưu tiên hơn danh sách tồn) → mốc xử lý xong = luc.",
@@ -508,6 +517,16 @@
    "ma": "202612078232",
    "luc": 1797042685108,
    "nguon": "Nhóm CSVC Phúc Tuấn Anh: Tường báo 09:31 12/12/2026 \"#202612078232 68 LN NA xong\""
+  },
+  {
+   "ma": "202612078237",
+   "luc": 1797173037152,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 21:43 13/12/2026 \"salon 168nvc sửa bọc lại giường thay gối thấy gật gù thay vòi sen sửa hai giường khoảng thương gia chi phí 2tr255k nội bộ\""
+  },
+  {
+   "ma": "202612138292",
+   "luc": 1797141474119,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 14:37 08/12/2026 \"salon 62 láng hạ sửa 2 giường chi phí 350k thợ ngoài\" (2 giường phi thuyền) – SM lên thẻ sau, 12:57 13/12/2026 nên lấy mốc tạo thẻ"
   }
  ],
  "choThe": [
