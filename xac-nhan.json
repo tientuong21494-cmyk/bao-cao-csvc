@@ -258,12 +258,48 @@
   },
   {
    "ma": "202612128278",
-   "luc": 1797072457275,
+   "luc": 1797255203410,
    "nv": "Phan Tuấn Anh",
-   "nguyenNhan": "Camera không xem được, đã kiểm tra tại salon",
-   "phuongAn": "Đã thay nguồn nhưng chưa được – cần xử lý tiếp",
+   "nguyenNhan": "Camera, mạng không xem được",
+   "phuongAn": "Thợ ngoài sửa xong",
+   "chiPhi": 200000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 20:33 14/12/2026 \"salon 50lđ came mạng xong chi phí 200k thợ ngoài / hỏng dây vòi gội xong chi phí 100k nội bộ\""
+  },
+  {
+   "ma": "202612138283",
+   "luc": 1797255203410,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Hỏng dây vòi gội",
+   "phuongAn": "Nội bộ sửa xong",
+   "chiPhi": 100000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 20:33 14/12/2026 \"salon 50lđ came mạng xong chi phí 200k thợ ngoài / hỏng dây vòi gội xong chi phí 100k nội bộ\""
+  },
+  {
+   "ma": "202612138291",
+   "luc": 1797255203410,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Tắc đường nước gây chảy nước",
+   "phuongAn": "Đã thông tắc xong",
+   "chiPhi": 200000,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 20:33 14/12/2026 \"salon 116tk bị chảy nước đã thông tắc xong chi phí 200k / 116tk thay vòi gg đã viết hóa đơn cho sm xin tạm ứng\""
+  },
+  {
+   "ma": "202612138290",
+   "luc": 1797255203410,
+   "nv": "Phan Tuấn Anh",
+   "nguyenNhan": "Hỏng vòi GG",
+   "phuongAn": "Chưa xong – đã viết hóa đơn cho SM xin tạm ứng để thay vòi",
    "chiPhi": 0,
-   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 17:47 12/12/2026 \"salon 50lđ came k xem đc e đã kiểm tra thay nguồn nhưng chưa đc\""
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 20:33 14/12/2026 \"salon 116tk bị chảy nước đã thông tắc xong chi phí 200k / 116tk thay vòi gg đã viết hóa đơn cho sm xin tạm ứng\""
+  },
+  {
+   "ma": "202612078238",
+   "luc": 1797276187034,
+   "nv": "Trần Thanh Phúc",
+   "nguyenNhan": "Lắp rèm ngăn giường",
+   "phuongAn": "Chưa xong",
+   "chiPhi": 0,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 02:23 15/12/2026 \"190HB xong (trừ rèm chưa xong) thợ ngoài\""
   }
  ],
  "_ghi_chu_xong": "xong: Tường báo từng thẻ đã xử lý xong (ưu tiên hơn danh sách tồn) → mốc xử lý xong = luc.",
@@ -552,6 +588,56 @@
    "ma": "202612098265",
    "luc": 1797218323897,
    "nguon": "Tường báo 10:18 14/12/2026 \"#202612098265 thẻ này xong\""
+  },
+  {
+   "ma": "202612128278",
+   "luc": 1797255203410,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 20:33 14/12/2026 \"salon 50lđ came mạng xong chi phí 200k thợ ngoài / hỏng dây vòi gội xong chi phí 100k nội bộ\""
+  },
+  {
+   "ma": "202612138283",
+   "luc": 1797255203410,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 20:33 14/12/2026 \"salon 50lđ came mạng xong chi phí 200k thợ ngoài / hỏng dây vòi gội xong chi phí 100k nội bộ\""
+  },
+  {
+   "ma": "202612138291",
+   "luc": 1797255203410,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Phan Tuấn Anh báo 20:33 14/12/2026 \"salon 116tk bị chảy nước đã thông tắc xong chi phí 200k / 116tk thay vòi gg đã viết hóa đơn cho sm xin tạm ứng\""
+  },
+  {
+   "ma": "202612138284",
+   "luc": 1797276187034,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 02:23 15/12/2026 \"145THT Máy massage xong. Nội bộ / Vòi xịt xong nội bộ / Hút mụn xong. Nội bộ / Đèn xong. Nội bộ\""
+  },
+  {
+   "ma": "202612148311",
+   "luc": 1797276187034,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 02:23 15/12/2026 \"145THT Máy massage xong. Nội bộ / Vòi xịt xong nội bộ / Hút mụn xong. Nội bộ / Đèn xong. Nội bộ\""
+  },
+  {
+   "ma": "202612138285",
+   "luc": 1797276187034,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 02:23 15/12/2026 \"145THT Máy massage xong. Nội bộ / Vòi xịt xong nội bộ / Hút mụn xong. Nội bộ / Đèn xong. Nội bộ\""
+  },
+  {
+   "ma": "202612138286",
+   "luc": 1797276187034,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 02:23 15/12/2026 \"145THT Máy massage xong. Nội bộ / Vòi xịt xong nội bộ / Hút mụn xong. Nội bộ / Đèn xong. Nội bộ\""
+  },
+  {
+   "ma": "202612148306",
+   "luc": 1797276187034,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 02:23 15/12/2026 \"76PVH lắp loa xong. Thợ ngoài\""
+  },
+  {
+   "ma": "202612108271",
+   "luc": 1797276187034,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 02:23 15/12/2026 \"190HB xong (trừ rèm chưa xong) thợ ngoài\""
+  },
+  {
+   "ma": "202612138296",
+   "luc": 1797276187034,
+   "nguon": "Nhóm CSVC Phúc Tuấn Anh: Trần Thanh Phúc báo 02:23 15/12/2026 \"190HB xong (trừ rèm chưa xong) thợ ngoài\""
   }
  ],
  "choThe": [
